@@ -1,0 +1,419 @@
+% Guia de armado: correa transportadora manual en MDF. Compilar en Overleaf con pdfLaTeX.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\usepackage{multicol}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usepackage{array}
+\usepackage{textcomp}
+
+\geometry{margin=2cm}
+\graphicspath{{figuras/}}
+\hypersetup{hidelinks}
+\pagestyle{fancy}
+\fancyhead[L]{\textsc{Taller de Innovación}}
+\fancyhead[R]{\textsc{Correa manual en MDF}}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+
+\definecolor{tipcolor}{RGB}{0,102,204}
+\definecolor{warncolor}{RGB}{204,51,0}
+\definecolor{excolor}{RGB}{0,153,76}
+
+\newtcolorbox{tip}{colback=tipcolor!5,colframe=tipcolor!80,title=\textbf{Consejo}}
+\newtcolorbox{warning}{colback=warncolor!5,colframe=warncolor!80,title=\textbf{Cuidado}}
+\newtcolorbox{ejemplo}{colback=excolor!5,colframe=excolor!80,title=\textbf{Cómo saber si quedó bien}}
+
+\newcommand{\D}{\O{}}
+
+\title{\textbf{Guía de armado: Correa transportadora manual en MDF}\\[0.3cm]\large Fernando Méndez}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\thispagestyle{fancy}
+
+%==========================================================================
+\section{Qué se va a armar}
+\label{sec:resumen}
+
+Una correa transportadora a escala que se mueve a mano. Al girar la manivela, un piñón de 12 dientes mueve una rueda de 32 dientes que está pegada al eje del rodillo motriz. El rodillo arrastra una correa de foamy blanco que pasa sobre una cama de apoyo, donde van las rocas. El otro rodillo (tensor) se puede correr dentro de una ranura para tensar la correa.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.9\textwidth]{fig_vista_general.png}
+\caption{Correa terminada. La manivela (pomo azul) queda en el extremo izquierdo, sobre el lateral A.}
+\label{fig:general}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Material:} todas las piezas de madera son de MDF de 3~mm, cortadas a láser, y salen de una sola plancha de 1.100 x 350~mm.
+  \item \textbf{Medidas finales:} 700~mm de largo, 170~mm de ancho y unos 130~mm de alto (sin contar la manivela).
+  \item \textbf{Velocidad:} una vuelta de manivela avanza la correa 46,5~mm. Girando una vuelta por segundo, la correa va a unos 4,7~cm/s.
+  \item \textbf{Archivos de corte:}
+    \begin{itemize}[nosep]
+      \item \texttt{correa\_mdf3\_PRUEBA\_cortar\_primero.dxf}: piezas de prueba (sección~\ref{sec:prueba}).
+      \item \texttt{correa\_mdf3\_plancha\_1100x350.dxf}: todas las piezas (sección~\ref{sec:corte}).
+    \end{itemize}
+\end{itemize}
+
+\begin{warning}
+No cortar la plancha completa antes de hacer la prueba de la sección~\ref{sec:prueba}. Si el láser corta más ancho de lo previsto o el MDF no mide exactamente 3~mm, las ranuras, los agujeros y los engranajes quedan sueltos o apretados, y se pierde la plancha entera.
+\end{warning}
+
+Las palabras \textbf{lado A} y \textbf{lado B} se usan en toda la guía. El \textbf{lado A} es el costado donde va la manivela. El \textbf{lado B} es el costado opuesto.
+
+%==========================================================================
+\section{Qué comprar}
+\label{sec:compras}
+
+\subsection{Ferretería}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{>{\raggedright\arraybackslash}p{5.6cm} c >{\raggedright\arraybackslash}p{7.2cm}}
+\toprule
+\textbf{Elemento} & \textbf{Cant.} & \textbf{Para qué} \\
+\midrule
+Varilla roscada M8 de 1 m (zincada) & 1 & Se corta en 3 ejes: 125, 115 y 45~mm \\
+Tuerca hexagonal M8 normal (llave 13) & 7 & 5 se usan, 2 de repuesto \\
+Tuerca M8 \textbf{baja} (contratuerca, 4 a 5~mm de alto) & 2 & Una por fuera de la rueda y otra por dentro de la oreja \\
+Arandela plana M8 metálica & 4 & Eje tensor (2 se usan, 2 de repuesto) \\
+Perno M5 x 25 cabeza hexagonal & 1 & Eje del pomo de la manivela \\
+Tuerca M5 & 1 & Fija el perno del pomo al brazo \\
+\midrule
+Cola fría (adhesivo vinílico) & 1 & Pegar capas de MDF entre sí \\
+Epoxi de 2 componentes & 1 & Pegar discos y rueda a la varilla \\
+Pegamento de contacto & 1 & Unir el foamy de la correa \\
+Cinta aislante negra & 1 & Líneas transversales de la correa \\
+Vela de parafina (o grafito en polvo) & 1 & Lubricar los agujeros donde giran los ejes \\
+Lija de grano 120 y 220 & 1 c/u & Limpiar bordes quemados \\
+\bottomrule
+\end{tabular}
+\caption{Lista de compras de ferretería.}
+\label{tab:ferreteria}
+\end{table}
+
+\subsection{Librería}
+\begin{itemize}
+  \item \textbf{Foamy (goma EVA) blanco de 2~mm:} 1 pliego. La correa necesita 1.300~mm de largo por 80~mm de ancho. Si el pliego mide 50 x 70~cm, se usan dos tiras de 650 x 80~mm unidas en dos puntos (sección~\ref{sec:correa}). Comprar un segundo pliego si se quiere tener repuesto.
+\end{itemize}
+
+\subsection{Herramientas}
+\begin{itemize}[nosep]
+  \item Sierra para metal (arco) y lima plana, para cortar y emparejar la varilla.
+  \item Dos llaves de 13~mm (o una llave y un alicate) y una llave de 8~mm para la tuerca M5.
+  \item Regla metálica o pie de metro, escuadra, cuchillo cartonero y plumón.
+  \item Prensas pequeñas (sargentos) o pesos, como libros, para prensar mientras seca la cola.
+  \item Dos bloques de igual altura, de unos 5~cm (por ejemplo dos libros), para la sección~\ref{sec:estructura}.
+\end{itemize}
+
+\begin{warning}
+La tuerca \textbf{baja} del eje motriz no se puede reemplazar por una tuerca normal. Una tuerca normal sobresale 2,5~mm más y la tuerca del pomo choca con ella en cada vuelta de manivela. Si no hay tuercas bajas, se puede limar una tuerca normal hasta dejarla de 4~mm de alto.
+\end{warning}
+
+%==========================================================================
+\section{Paso 1: corte de prueba (hacerlo primero)}
+\label{sec:prueba}
+
+Cortar en MDF de 3~mm el archivo \texttt{correa\_mdf3\_PRUEBA\_cortar\_primero.dxf}. Es un trozo chico, de unos 240 x 105~mm, con seis piezas (Figura~\ref{fig:prueba}).
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{fig_prueba.png}
+\caption{Izquierda: piezas del DXF de prueba. Derecha: cómo montar la prueba de engranajes.}
+\label{fig:prueba}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{A. Placa de prueba de engranajes:} 120 x 50~mm, con dos agujeros de \D 8,4 a 44~mm entre centros (la misma distancia que en la correa).
+  \item \textbf{B. Rueda de 32 dientes} y \textbf{C. piñón de 12 dientes}, una sola capa cada uno.
+  \item \textbf{D. Disco de \D 20} con agujero de \D 8,4 (igual a las arandelas de MDF).
+  \item \textbf{E. Probeta:} agujeros de \D 8,4, \D 5,4 y \D 6, una ranura cerrada de 20 x 3~mm y una ranura abierta de 3~mm de ancho.
+  \item \textbf{F. Lengüeta:} rectángulo de 20 x 40~mm para probar las ranuras.
+\end{itemize}
+
+Para la prueba hace falta un trozo de varilla M8 de unos 5~cm, el perno M5 y algunas tuercas.
+
+\begin{enumerate}
+  \item \textbf{Agujero de \D 8,4 (E y D):} la varilla M8 tiene que entrar sin forzar y el disco D tiene que girar libre sobre ella, sin bailar notoriamente.
+  \item \textbf{Agujero de \D 5,4 (E):} el perno M5 tiene que pasar justo.
+  \item \textbf{Agujero de \D 6 (E):} el perno M5 tiene que girar suelto adentro.
+  \item \textbf{Ranura cerrada de 20 x 3 (E):} la lengüeta F, por su lado de 20~mm, tiene que entrar con presión de dedo, sin quedar suelta y sin tener que golpearla.
+  \item \textbf{Ranura abierta (E):} el borde de la lengüeta F tiene que entrar con presión de dedo. Así calzarán los laterales en los pies.
+  \item \textbf{Engranajes (A, B y C):} pasar dos trozos de varilla M8 por los agujeros de la placa A y fijarlos con una tuerca apretada a cada lado de la placa. Poner una tuerca más arriba en cada varilla y apoyar sobre ella el piñón C (en la varilla de la izquierda) y la rueda B (en la de la derecha), engranados y a la misma altura. Girar el piñón con el dedo varias vueltas.
+\end{enumerate}
+
+\begin{ejemplo}
+\begin{itemize}[nosep]
+  \item Los engranajes giran suaves, sin trabarse en ningún punto, y se siente un juego muy pequeño entre dientes.
+  \item Todas las ranuras y agujeros cumplen lo de la lista.
+\end{itemize}
+Si todo cumple, pasar a la sección~\ref{sec:corte}. Si algo falla (engranajes que se traban o quedan muy sueltos, ranuras flojas o que no entran), \textbf{no cortar la plancha}: avisar a Fernando con una foto y la medida del espesor real del MDF, para ajustar el archivo.
+\end{ejemplo}
+
+%==========================================================================
+\section{Paso 2: corte de la plancha completa}
+\label{sec:corte}
+
+Cortar \texttt{correa\_mdf3\_plancha\_1100x350.dxf} en una plancha de MDF de 3~mm de 1.100 x 350~mm. La Figura~\ref{fig:plancha} muestra la plancha con cada pieza numerada, y la Tabla~\ref{tab:piezas} dice cuántas hay de cada una.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{fig_plancha_numerada.png}
+\caption{Piezas en la plancha, numeradas. La orientación es la misma del DXF.}
+\label{fig:plancha}
+\end{figure}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{c >{\raggedright\arraybackslash}p{5.2cm} c >{\raggedright\arraybackslash}p{7cm}}
+\toprule
+\textbf{N.\textdegree} & \textbf{Pieza} & \textbf{Cant.} & \textbf{Detalle} \\
+\midrule
+1 & Lateral A & 1 & 700 x 60~mm con oreja en un extremo \\
+2 & Lateral B & 1 & Igual al A (también trae oreja, que no se usa) \\
+3 & Cama de apoyo & 1 & 530 x 86~mm con 3 pestañas por lado \\
+4 & Pie motriz & 1 & 170 x 80~mm con dos ranuras \\
+5 & Pie tensor & 1 & Igual al pie motriz \\
+6 & Capa de rueda 32T & 3 & Se pegan las 3 \\
+7 & Capa de piñón 12T & 3 & Se pegan las 3 \\
+8 & Capa de brazo de manivela & 2 & Se pegan las 2 \\
+9 & Disco \D 20, agujero \D 8,4 & 5 & 2 arandelas y 3 separadores \\
+10 & Disco \D 20, agujero \D 6 & 4 & Pomo de la manivela \\
+11 & Disco de corona \D 38,8 & 18 & 9 por rodillo, van al centro \\
+12 & Disco normal \D 38 & 36 & 18 por rodillo, 9 a cada lado \\
+13 & Probeta chica & 1 & Sobra, la prueba ya se hizo con el DXF de prueba \\
+\bottomrule
+\end{tabular}
+\caption{Piezas de la plancha.}
+\label{tab:piezas}
+\end{table}
+
+\begin{warning}
+Los discos de corona (11) y los normales (12) se ven casi iguales: solo difieren en 0,8~mm de diámetro. \textbf{Antes de sacarlos de la plancha}, marcar con plumón los 18 de corona: son los primeros 18 desde la izquierda de la fila que queda pegada a la cama de apoyo (Figura~\ref{fig:plancha}). Guardarlos en una bolsa aparte.
+\end{warning}
+
+%==========================================================================
+\section{Paso 3: preparar las piezas}
+\label{sec:preparar}
+
+\begin{enumerate}
+  \item Lijar suave con lija 220 los bordes quemados, sobre todo en los dientes de los engranajes. No lijar el interior de los agujeros ni de las ranuras.
+  \item Cortar la varilla M8 en tres tramos: \textbf{125~mm} (eje motriz), \textbf{115~mm} (eje tensor) y \textbf{45~mm} (eje del piñón). Limar la rebaba de cada corte y probar que una tuerca entra bien por ambos extremos.
+  \item Marcar con plumón en cada lateral la cara que va hacia adentro. Los dos laterales se arman con la oreja en el mismo extremo (el extremo motriz).
+\end{enumerate}
+
+%==========================================================================
+\section{Paso 4: pegar las piezas en capas}
+\label{sec:capas}
+
+Usar cola fría, una capa delgada, y prensar con sargentos o con peso al menos 1~hora. Usar un trozo de varilla untado con vela como guía para alinear los agujeros; la vela evita que la varilla quede pegada.
+
+\begin{enumerate}
+  \item \textbf{Rueda (3 capas de la pieza 6):} apilarlas en la varilla guía y girarlas hasta que los dientes de las tres capas coincidan exactamente. Revisar mirando de lado. Prensar.
+  \item \textbf{Piñón (3 capas de la pieza 7):} igual que la rueda, con los dientes alineados.
+  \item \textbf{Brazo de manivela (2 capas de la pieza 8):} alinear los dos agujeros.
+  \item \textbf{Pomo (4 discos de la pieza 10):} alinear con el perno M5 encerado como guía.
+\end{enumerate}
+
+\begin{warning}
+Si las capas de un engranaje quedan con los dientes desalineados, el engranaje se traba. Revisar antes de que seque la cola.
+\end{warning}
+
+%==========================================================================
+\section{Paso 5: armar los rodillos}
+\label{sec:rodillos}
+
+Cada rodillo tiene 27 discos, en este orden: 9 normales, 9 de corona y 9 normales (Figura~\ref{fig:rodillo}). Los discos de corona son un poco más grandes, y esa leve panza en el centro hace que la correa se mantenga centrada sola.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\textwidth]{fig_rodillo.png}
+\caption{Orden de los discos en cada rodillo. La medida de 21,5~mm es solo para el rodillo motriz.}
+\label{fig:rodillo}
+\end{figure}
+
+\subsection{Rodillo tensor (gira suelto sobre su varilla)}
+\begin{enumerate}
+  \item Untar bien con vela la varilla de 115~mm.
+  \item Pasar los 27 discos en el orden de la figura, con cola fría entre disco y disco, \textbf{sin pegamento en la varilla}.
+  \item Prensar el paquete apretando entre dos tuercas, sin exagerar, y limpiar la cola que salga.
+  \item Cuando la cola esté seca (unas horas), soltar las tuercas y comprobar que el rodillo gira libre sobre la varilla. Dejar el rodillo centrado en la varilla.
+\end{enumerate}
+
+\subsection{Rodillo motriz (queda pegado a su varilla)}
+\begin{enumerate}
+  \item Marcar en la varilla de 125~mm un punto a \textbf{21,5~mm} de un extremo. Ese extremo es el del lado de la rueda (lado A).
+  \item Pasar los 27 discos en el mismo orden, con epoxi en la varilla y cola fría entre discos. El primer disco queda justo en la marca.
+  \item Apretar el paquete entre dos tuercas y revisar que los discos queden perpendiculares a la varilla. Dejar secar el tiempo que indique el epoxi (idealmente 24~horas) antes de cargarlo.
+\end{enumerate}
+
+\begin{ejemplo}
+Rodillo tensor: gira libre en su varilla. Rodillo motriz: no gira respecto a su varilla, mide 81~mm de largo y deja 21,5~mm de varilla libre del lado A.
+\end{ejemplo}
+
+%==========================================================================
+\section{Paso 6: preparar la correa de foamy}
+\label{sec:correa}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.95\textwidth]{fig_correa.png}
+\caption{Arriba: tira de la correa con sus líneas. Abajo: cómo unir los extremos.}
+\label{fig:correa}
+\end{figure}
+
+\begin{enumerate}
+  \item Cortar con cuchillo cartonero y regla metálica una tira de \textbf{80 x 1.300~mm}. Si el pliego no alcanza, cortar dos tiras de 80 x 650~mm.
+  \item Pegar líneas de cinta aislante negra atravesadas, cada 50~mm, en la cara que va hacia arriba. El sistema de detección las usa para saber si la correa está detenida.
+  \item Cerrar el lazo uniendo los extremos \textbf{a tope}, sin montar uno sobre otro. Pegar encima, en la cara de arriba, un parche de foamy de 40 x 80~mm con pegamento de contacto, siguiendo las instrucciones del envase. Si hay dos tiras, hacer lo mismo en las dos uniones.
+  \item Dejar secar. La cara de abajo tiene que quedar lisa.
+\end{enumerate}
+
+\begin{warning}
+La correa se pasa sobre una cama que queda a menos de 1~mm por debajo. Un parche o un traslape por la cara de abajo se engancha en la cama y frena la correa.
+\end{warning}
+
+\begin{tip}
+La correa se corta más corta que el recorrido real (1.326~mm) a propósito: el foamy estira, y así queda tensa al montarla. Si no alcanza a cerrar alrededor de los rodillos, se agranda unos 10~mm con otro parche.
+\end{tip}
+
+%==========================================================================
+\section{Paso 7: armar la estructura con los rodillos y la correa}
+\label{sec:estructura}
+
+Todo este paso se hace \textbf{sin pegamento}, para poder corregir. La correa es un lazo cerrado que rodea los dos rodillos y la cama, por eso se monta antes de cerrar el segundo lateral.
+
+\begin{figure}[h]
+\centering
+\begin{minipage}[t]{0.485\textwidth}
+\centering
+\includegraphics[width=\linewidth]{fig_paso_estructura.png}
+\caption{Laterales, cama y pies, sin rodillos.}
+\label{fig:estructura}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\textwidth}
+\centering
+\includegraphics[width=\linewidth]{fig_paso_rodillos.png}
+\caption{Con los rodillos (lateral A transparente para que se vean).}
+\label{fig:rodillos}
+\end{minipage}
+\end{figure}
+
+\begin{enumerate}
+  \item Poner el \textbf{lateral A} acostado sobre los dos bloques de 5~cm, con la cara interior hacia arriba. Los bloques dejan espacio abajo para las puntas de las varillas.
+  \item Encajar las 3 pestañas de un lado de la \textbf{cama de apoyo} en las 3 ranuras chicas del lateral A.
+  \item Pasar la varilla del \textbf{rodillo motriz} por el agujero de abajo del extremo con oreja (no por el de la oreja, que es para el piñón). El lado con 21,5~mm libres va hacia abajo, atravesando el lateral A.
+  \item Pasar la varilla del \textbf{rodillo tensor} por la ranura alargada del otro extremo.
+  \item Deslizar el lazo de la correa desde arriba, de modo que rodee los dos rodillos y la cama: la cama queda \textbf{dentro} del lazo, entre el tramo de arriba y el de abajo. Las líneas negras quedan hacia afuera.
+  \item Poner el \textbf{lateral B} encima, con la oreja en el mismo extremo que la del lateral A, haciendo entrar las 3 pestañas de la cama y las dos varillas.
+  \item Eje tensor: poner por fuera de cada lateral una arandela metálica y una tuerca M8, sin apretar todavía.
+  \item Eje motriz, lado B: poner una tuerca M8 hasta casi tocar el lateral (dejar unos 0,5~mm) y apretar una segunda tuerca contra ella para trabarla.
+  \item Levantar el conjunto y encajar los laterales en las ranuras de los \textbf{pies}. El pie motriz va con su cara exterior a 15~mm del extremo con oreja. El pie tensor va con su cara exterior a 12~mm del otro extremo. Los laterales se apoyan en el fondo de las ranuras.
+\end{enumerate}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.6\textwidth]{fig_paso_correa.png}
+\caption{Estructura con la correa puesta (lateral A transparente).}
+\label{fig:conCorrea}
+\end{figure}
+
+%==========================================================================
+\section{Paso 8: transmisión y manivela}
+\label{sec:transmision}
+
+La Figura~\ref{fig:ejes} muestra en qué orden va cada pieza sobre los tres ejes, y la Figura~\ref{fig:transmision} cómo queda armado.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{fig_ejes.png}
+\caption{Orden de las piezas en cada eje, visto de costado.}
+\label{fig:ejes}
+\end{figure}
+
+\subsection{Rueda en el eje motriz}
+\begin{enumerate}
+  \item En la punta del eje motriz que sale por el lateral A, poner una \textbf{arandela de MDF} (pieza 9).
+  \item Poner la \textbf{rueda de 32 dientes} con epoxi en el agujero, apoyada contra la arandela. Deben quedar unos 0,5~mm de juego para que no roce fuerte con el lateral.
+  \item Apretar la \textbf{tuerca M8 baja} contra la rueda.
+  \item Cuando el epoxi seque, revisar que la punta de la varilla quede \textbf{a ras de la tuerca baja}. Si sobresale, limarla. No puede sobresalir.
+\end{enumerate}
+
+\subsection{Piñón y manivela}
+\begin{enumerate}
+  \item Sobre la varilla de 45~mm, pegar con epoxi en este orden: \textbf{piñón} (3 capas), \textbf{3 separadores} (pieza 9) y \textbf{brazo de manivela}. Deben quedar 11~mm de varilla libre del lado del piñón; el resto (unos 10~mm) sobresale por el lado del brazo. Dejar secar.
+  \item Pasar una \textbf{arandela de MDF} (pieza 9) por la punta del lado del piñón. Esta arandela no se pega.
+  \item Meter esa punta por el agujero de la \textbf{oreja del lateral A}, desde afuera, haciendo engranar los dientes del piñón con los de la rueda.
+  \item Por dentro de la oreja, poner la \textbf{tuerca M8 baja} hasta dejar el conjunto sin juego pero girando libre. Fijarla con una gota de epoxi en la rosca.
+  \item Por fuera, apretar la \textbf{tuerca M8 normal} contra el brazo.
+\end{enumerate}
+
+\subsection{Pomo}
+\begin{enumerate}
+  \item Pasar el \textbf{perno M5} desde afuera: cabeza, pomo (4 discos pegados) y el agujero chico del brazo.
+  \item Por el lado de adentro del brazo, poner la \textbf{tuerca M5}. Apretarla y después soltarla de a poco hasta que el pomo gire libre en la mano. Fijar la tuerca con una gota de epoxi en la rosca.
+  \item Cortar o limar el perno \textbf{a ras de la tuerca M5}.
+\end{enumerate}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.7\textwidth]{fig_transmision.png}
+\caption{Transmisión armada: piñón y brazo arriba (en la oreja), rueda abajo (en el eje motriz).}
+\label{fig:transmision}
+\end{figure}
+
+\begin{warning}
+La punta del eje motriz y la del perno M5 tienen que quedar a ras de sus tuercas. Si sobresalen, el pomo y la tuerca del eje motriz chocan en cada vuelta de manivela.
+\end{warning}
+
+%==========================================================================
+\section{Paso 9: tensar y probar}
+\label{sec:prueba_final}
+
+\begin{enumerate}
+  \item Con las tuercas del eje tensor sueltas, empujar el eje hacia el extremo de las ranuras hasta que la correa quede firme. Apretando con un dedo al centro del tramo de arriba, debe bajar apenas, unos pocos milímetros.
+  \item Medir la distancia del eje tensor al borde del lateral en los dos lados: tiene que ser la misma, para que el rodillo quede derecho. Apretar las dos tuercas.
+  \item Frotar vela en los agujeros de los laterales donde giran las varillas y en la oreja.
+  \item Girar la manivela lento, unas 10 vueltas, y mirar la correa.
+\end{enumerate}
+
+\begin{ejemplo}
+\begin{itemize}[nosep]
+  \item La correa avanza sin patinar y sigue centrada después de varias vueltas.
+  \item Los engranajes giran sin trabarse en ninguna posición de la manivela.
+  \item Nada roza: ni el pomo, ni las tuercas, ni la correa contra la cama.
+\end{itemize}
+\end{ejemplo}
+
+Cuando todo funcione, sacar los laterales de los pies, poner cola fría en las ranuras de los pies y volver a encajarlos. Dejar secar con peso encima. La cama no se pega, así se puede desarmar para cambiar la correa.
+
+%==========================================================================
+\section{Problemas frecuentes}
+\label{sec:problemas}
+
+\begin{enumerate}
+  \item \textbf{La correa se corre hacia un lado:} correr el eje tensor 1 o 2~mm más hacia afuera \textbf{en el lado hacia donde se va la correa}. Volver a apretar y probar.
+  \item \textbf{La correa patina sobre el rodillo motriz:} falta tensión. Correr el eje tensor más hacia afuera en los dos lados por igual.
+  \item \textbf{La correa se arrastra o se frena:} revisar que la cara de abajo de la unión esté lisa y que la cama no esté levantada.
+  \item \textbf{La manivela se pone dura en un punto de la vuelta:} revisar que las capas del piñón y de la rueda tengan los dientes alineados y que no quede cola en los dientes.
+  \item \textbf{El piñón se suelta de la rueda:} la tuerca baja de adentro de la oreja quedó floja y el piñón se sale. Ajustarla.
+  \item \textbf{Algo choca al girar la manivela:} revisar que la punta del eje motriz y la del perno M5 estén a ras de sus tuercas.
+  \item \textbf{Los ejes giran duro:} poner más vela en los agujeros y revisar que las tuercas del lado B no aprieten contra el lateral.
+\end{enumerate}
+
+\end{document}

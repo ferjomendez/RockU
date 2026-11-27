@@ -1,0 +1,18 @@
+# Normalizar finales de línea del texto a LF en el repo
+* text=auto
+
+# Binarios: no normalizar ni diferenciar como texto
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.woff2 binary
+*.pdf binary
+*.f3d binary
+*.stl binary
+*.jar binary
+*.keep binary
+
+# Archivos de corte: texto (ASCII DXF)
+*.dxf text

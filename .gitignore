@@ -26,3 +26,6 @@ calibracion.json
 
 # Modelos de terceros (no se suben)
 3D models/
+
+# Salidas generadas con Claude (capturas y archivos de trabajo, no van al repo)
+Claude outputs/

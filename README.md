@@ -145,8 +145,10 @@ Requisitos: Raspberry Pi OS 64-bit, `python3-opencv`, `python3-numpy`, `python3-
 
 ```bash
 sudo apt install python3-opencv python3-numpy python3-requests python3-flask
-scp -r pi/*.py usuario@host.local:~/correa/
+scp -r pi/*.py pi/dashboard usuario@host.local:~/correa/
 ```
+
+`servidor.py` busca la carpeta `dashboard/` junto a sí mismo, así que deben quedar en la misma carpeta. En cambio, `calibracion.json`, `rockU.db` y `fotos/` se guardan en la carpeta desde la que arranca el servidor (la carpeta de trabajo), salvo que se indiquen otras rutas con `--calibracion`, `--db` y `--dir-fotos`.
 
 ### 3. Grabar y calibrar
 
@@ -155,7 +157,7 @@ Con el 3A bloqueado en el teléfono y la correa armada. La grabación `normal` s
 ```bash
 cd ~/correa
 python3 grabar.py normal --segundos 20 --url http://IP_DEL_TELEFONO:8080
-python3 grabar.py detenida --segundos 10 --url http://IP_DEL_TELEFONO:8080
+python3 grabar.py detenida --segundos 10 --url http://IP_DEL_TELEFONO:8080   # opcional
 python3 grabar.py carga_descentrada --segundos 15 --url http://IP_DEL_TELEFONO:8080
 python3 grabar.py roca_en_borde --segundos 15 --url http://IP_DEL_TELEFONO:8080
 python3 grabar.py roca_fuera --segundos 15 --url http://IP_DEL_TELEFONO:8080
@@ -165,6 +167,8 @@ python3 analizar.py evaluar videos/roca_fuera_<fecha> -c calibracion.json
 ```
 
 `analizar.py` recibe una sola carpeta por comando; reemplaza `<fecha>` por la carpeta concreta que creó `grabar.py`.
+
+La grabación `detenida` es opcional, igual que `--detenida` en `analizar.py calibrar`. Solo sirve para subir el umbral de detención (15 mm/s) si la imagen quieta tiene ruido: `calibrar()` usa el mayor entre 15 mm/s y 3 veces el ruido de velocidad medido en la grabación detenida. Sin ella el umbral queda en 15 mm/s.
 
 `grabar.py` guarda cada grabación en `videos/<etiqueta>_<fecha>/` con los frames, `indice.csv` y `meta.json`, y avisa si el 3A no está bloqueado.
 
@@ -285,6 +289,7 @@ Son resultados de simulación. Falta validarlos con la correa real.
 - Detección de rocas pequeñas con mayor resolución o un kernel adaptativo.
 - Detección de rasgaduras en la correa.
 - Modelos de aprendizaje automático para segmentar y clasificar la carga.
+- Exportación a USB desde la pantalla: copiar los CSV y las fotos a un pendrive (hoy se descargan desde el panel web).
 
 ## Documentación
 

@@ -61,7 +61,14 @@
     var n = $("note"); n.textContent = msg; n.hidden = false;
     clearTimeout(noteT); noteT = setTimeout(function () { n.hidden = true; }, 2600);
   }
-  $("bUsb").addEventListener("click", function () { note("Exportado al pendrive: " + sim.events.length + " eventos y sus fotos"); });
+  // No exporta nada: indica donde descargar los CSV. En el kiosco la pagina se abre en localhost,
+  // que no sirve desde otro equipo; ahi no se conoce la IP de la Pi y se indica solo el puerto.
+  $("bUsb").addEventListener("click", function () {
+    var h = location.hostname, local = !h || h === "localhost" || h === "127.0.0.1";
+    note(/^https?:$/.test(location.protocol) && !local
+      ? "Descarga los CSV desde el panel web: http://" + location.host + "/"
+      : "Descarga los CSV desde el panel web, puerto 5000");
+  });
   var keys = { "1": "normal", "2": "detener", "3": "descentrada", "4": "borde", "5": "fuera", "6": "senal", "7": "calibrar", "8": "luz" };
   document.addEventListener("keydown", function (e) { if (keys[e.key]) sim.run(keys[e.key]); });
 

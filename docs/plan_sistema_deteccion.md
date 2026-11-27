@@ -127,13 +127,13 @@ La correa se arma con la guía de `Correa manual MDF/guia/` (MDF de 5.5 mm, vari
 
 ### Pantalla 3.5"
 - Chromium en modo kiosco mostrando una página liviana (480x320) con el estado en grande.
-- Botones táctiles: Calibrar, Silenciar alarma, Exportar a USB.
+- Botones táctiles: Calibrar, Silenciar alarma y Exportar. Exportar no copia archivos: indica que los CSV se descargan desde el panel web.
 
 ### Exportación CSV
 - `muestras.csv`: una fila por segundo, columnas `fecha_hora;t_ms;vel_cm_s;carga_lat_mm;n_rocas;borde_mm;estado` (celda vacía si no hay rocas para `carga_lat_mm` o `borde_mm`).
 - `eventos.csv`: una fila por evento, columnas `id;fecha_hora;t_ms;tipo;duracion_s;medida;detalle;foto`.
 - UTF-8 con BOM y separador configurable (coma o punto y coma) para que Excel en español lo abra bien.
-- USB: al conectar un pendrive, el botón "Exportar a USB" (pantalla y web) copia CSV y fotos, y desmonta de forma segura antes de avisar.
+- La exportación se hace por la descarga CSV del panel web (`/export/eventos.csv` y `/export/muestras.csv`). La exportación a USB (copiar CSV y fotos a un pendrive y desmontarlo de forma segura) no está implementada y queda como mejora futura.
 - Online: descargas directas desde la web de la Pi. Subida automática a internet (Google Sheets o servidor propio) queda como módulo opcional y requiere Ethernet o un adaptador WiFi USB, porque el WiFi integrado lo ocupa el punto de acceso.
 
 ### Alertas

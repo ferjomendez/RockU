@@ -23,6 +23,7 @@ videos/
 calibracion.json
 *.csv
 *.db
+fotos/
 
 # Modelos de terceros (no se suben)
 3D models/

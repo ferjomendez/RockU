@@ -2,9 +2,15 @@
 """Graba frames etiquetados desde la app del telefono (Raspberry Pi o PC).
 
 Ejemplos:
-    python3 grabar.py normal --segundos 20
+    python3 grabar.py normal --segundos 20          # correa vacia en marcha (sirve para calibrar)
     python3 grabar.py detenida --segundos 10
-    python3 grabar.py desalineada_izq --segundos 15 --url http://192.168.1.84:8080
+    python3 grabar.py normal_carga --segundos 20    # rocas centradas
+    python3 grabar.py carga_descentrada_izq --segundos 15 --url http://192.168.1.84:8080
+    python3 grabar.py roca_en_borde --segundos 15
+    python3 grabar.py roca_fuera --segundos 15      # roca caida sobre el fondo claro
+
+Etiquetas reconocidas por analizar.py (prefijo del nombre): normal, detenida,
+carga_descentrada, roca_en_borde, roca_fuera. Se puede agregar un sufijo (_izq, _der, ...).
 
 Crea  <salida>/<etiqueta>_<fecha>/  con frames f_000000.jpg..., indice.csv y meta.json.
 Los frames identicos consecutivos (el telefono no entrego uno nuevo) se descartan.
@@ -23,7 +29,7 @@ import requests
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("etiqueta", help="normal | detenida | desalineada_izq | desalineada_der | ...")
+    ap.add_argument("etiqueta", help="normal | detenida | carga_descentrada[_izq|_der] | roca_en_borde | roca_fuera")
     ap.add_argument("--url", default="http://192.168.1.84:8080")
     ap.add_argument("--segundos", type=float, default=20)
     ap.add_argument("--fps", type=float, default=10)

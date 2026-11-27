@@ -25,8 +25,8 @@
       <span class="word">Rock<span>U</span></span>
     </div>
     <div class="links">
+      <span class="luz" id="lkLuz" hidden><svg class="ico"><use href="#i-sun"/></svg>Luz insuficiente</span>
       <span class="lk" id="lkPhone" data-ok="1" title="Teléfono"><i></i>Cámara</span>
-      <span class="lk" id="lkEsp" data-ok="1" title="Sensor de distancia"><i></i>Sensor</span>
       <span class="clock" id="clock">00:00</span>
     </div>
   </header>
@@ -34,7 +34,7 @@
   <section class="status" id="status" data-tone="ok">
     <div class="st-main">
       <div class="st-name" id="stName">Normal</div>
-      <div class="st-sub" id="stSub">Avanza a 10,0 cm/s</div>
+      <div class="st-sub" id="stSub">Avanza a 8,0 cm/s</div>
     </div>
     <div class="st-time"><b id="stSince">00:00</b><span>en este estado</span></div>
     <div class="belt" id="belt"></div>
@@ -42,9 +42,10 @@
   </section>
 
   <section class="nums">
-    <div class="num" id="nVel"><span>Velocidad</span><b id="vVel">10,0</b><em>cm/s</em></div>
-    <div class="num" id="nLat"><span>Desvío</span><b id="vLat">+0,0</b><em>mm</em></div>
-    <div class="num" id="nAng"><span>Ángulo</span><b id="vAng">+0,0</b><em>grados</em></div>
+    <div class="num" id="nVel"><span>Velocidad</span><b id="vVel">8,0</b><em>cm/s</em></div>
+    <div class="num" id="nCarga"><span>Carga lateral</span><b id="vCarga">+0,0</b><em>mm</em></div>
+    <div class="num" id="nRocas"><span>Rocas</span><b id="vRocas">0</b></div>
+    <div class="num" id="nBorde"><span>Margen borde</span><b id="vBorde">--</b><em>mm</em></div>
   </section>
 
   <section class="spark">
@@ -66,6 +67,7 @@
     <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 17h12l-1.5-2.2V10a4.5 4.5 0 0 0-9 0v4.8L6 17Zm4 2.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-bell-off" viewBox="0 0 24 24"><path d="M6 17h12l-1.5-2.2V10a4.5 4.5 0 0 0-7.6-3.2M10 19.5a2 2 0 0 0 4 0M4 4l16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v10m0 0-4-4m4 4 4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
     <symbol id="i-target" viewBox="0 0 24 24"><path d="M4 9V5h4M16 5h4v4M20 15v4h-4M8 19H4v-4M12 9v6M9 12h6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   </defs>
 </svg>

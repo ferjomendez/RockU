@@ -35,6 +35,9 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 .lk { display: inline-flex; align-items: center; gap: 6px; }
 .lk i { width: 8px; height: 8px; border-radius: 50%; background: #2FC47A; }
 .lk[data-ok="0"] i { background: #FF6256; }
+/* aviso de luz insuficiente: insignia, no es un estado */
+.luz { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 9px; border-radius: 99px; background: var(--warn-fill); color: var(--ink); font-weight: 750; font-size: 12px; }
+.luz .ico { width: 14px; height: 14px; }
 .clock { font-size: 15px; color: var(--cam-fg); font-weight: 700; font-stretch: 108%; min-width: 44px; text-align: right; }
 
 /* estado */
@@ -47,6 +50,7 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 .status[data-tone="stop"] { --solid: #D6342A; }
 .status[data-tone="warn"] { --solid: #F2A100; --on: #0E1A25; }
 .status[data-tone="obj"] { --solid: #0072EF; }
+.status[data-tone="out"] { --solid: #C2185B; }
 .status[data-tone="off"], .status[data-tone="idle"] { --solid: #4B5870; }
 .st-main { min-width: 0; }
 .st-name { font-size: 34px; line-height: 1; font-weight: 860; font-stretch: 112%; letter-spacing: -.02em; white-space: nowrap; }
@@ -62,14 +66,16 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 .calib i { display: block; height: 100%; width: 0; background: #fff; }
 
 /* cifras */
-.nums { display: grid; grid-template-columns: repeat(3, 1fr); height: 60px; flex: none; background: var(--ink-2); border-radius: 12px; }
-.num { padding: 6px 12px 0; position: relative; min-width: 0; }
+.nums { display: grid; grid-template-columns: 1fr 1.15fr .8fr 1.05fr; height: 60px; flex: none; background: var(--ink-2); border-radius: 12px; }
+.num { padding: 6px 10px 0; position: relative; min-width: 0; white-space: nowrap; }
 .num + .num { border-left: 1px solid var(--cam-line); }
 .num span { display: block; font-size: 12px; color: var(--cam-fg-2); font-weight: 600; }
-.num b { font-size: 30px; line-height: 1.1; font-weight: 800; font-stretch: 108%; letter-spacing: -.02em; }
-.num em { font-style: normal; font-size: 12px; color: var(--cam-fg-2); margin-left: 5px; font-weight: 600; }
+.num b { font-size: 26px; line-height: 1.1; font-weight: 800; font-stretch: 108%; letter-spacing: -.02em; }
+.num em { font-style: normal; font-size: 11.5px; color: var(--cam-fg-2); margin-left: 4px; font-weight: 600; }
 .num.warn b { color: #F5B031; }
 .num.stop b { color: #FF6256; }
+.num.obj b { color: #4C9AF7; }
+.num.out b { color: #FF5C8A; }
 
 /* línea de velocidad */
 .spark { position: relative; height: 52px; flex: none; background: var(--ink-2); border-radius: 12px; overflow: hidden; }

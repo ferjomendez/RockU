@@ -44,6 +44,8 @@
   --stop: #D6342A;     --stop-soft: #FCE8E6;
   --warn: #B87400;     --warn-fill: #F2A100; --warn-soft: #FFF2D6;
   --obj: #0072EF;      --obj-soft: #E5F0FE;
+  /* roca fuera: frambuesa derivado del rojo de alarma, más frío y oscuro para no confundirse con detenida */
+  --out: #C2185B;      --out-soft: #FCE4EE;
   --off: #5B6A80;      --off-soft: #E9EDF3;
   --idle: #5B6A80;     --idle-soft: #E9EDF3;
 
@@ -79,6 +81,7 @@
     --stop: #FF6256; --stop-soft: rgba(255, 98, 86, .15);
     --warn: #F5B031; --warn-soft: rgba(245, 176, 49, .15);
     --obj: #4C9AF7;  --obj-soft: rgba(76, 154, 247, .16);
+    --out: #FF5C8A;  --out-soft: rgba(255, 92, 138, .16);
     --off: #8D9BB0;  --off-soft: rgba(141, 155, 176, .14);
     --idle: #8D9BB0; --idle-soft: rgba(141, 155, 176, .14);
     --cam: #070D14;
@@ -107,6 +110,7 @@
   --stop: #FF6256; --stop-soft: rgba(255, 98, 86, .15);
   --warn: #F5B031; --warn-soft: rgba(245, 176, 49, .15);
   --obj: #4C9AF7;  --obj-soft: rgba(76, 154, 247, .16);
+  --out: #FF5C8A;  --out-soft: rgba(255, 92, 138, .16);
   --off: #8D9BB0;  --off-soft: rgba(141, 155, 176, .14);
   --idle: #8D9BB0; --idle-soft: rgba(141, 155, 176, .14);
   --cam: #070D14;
@@ -118,10 +122,13 @@
   color-scheme: dark;
 }
 
-/* tonos de estado: cada elemento con data-tone recibe --tone y --tone-soft */
+/* tonos de estado: cada elemento con data-tone recibe --tone y --tone-soft
+   ok: NORMAL, stop: DETENIDA, warn: CARGA_DESCENTRADA, obj: ROCA_EN_BORDE,
+   out: ROCA_FUERA, off: SIN_SENAL, idle: CALIBRANDO */
 [data-tone="ok"]   { --tone: var(--ok);   --tone-soft: var(--ok-soft); }
 [data-tone="stop"] { --tone: var(--stop); --tone-soft: var(--stop-soft); }
 [data-tone="warn"] { --tone: var(--warn); --tone-soft: var(--warn-soft); }
 [data-tone="obj"]  { --tone: var(--obj);  --tone-soft: var(--obj-soft); }
+[data-tone="out"]  { --tone: var(--out);  --tone-soft: var(--out-soft); }
 [data-tone="off"]  { --tone: var(--off);  --tone-soft: var(--off-soft); }
 [data-tone="idle"] { --tone: var(--idle); --tone-soft: var(--idle-soft); }

@@ -1,56 +1,56 @@
 /* RockU: dibujo de la correa vista desde arriba (cámara cenital).
    Mismo dibujo para la vista en vivo y para las miniaturas de evidencia.
-   Unidades de la escena en mm; el campo visual mide 420 mm de ancho. */
+   La correa corre de arriba hacia abajo de la imagen; x lateral en mm desde el centro
+   (positivo a la derecha), y longitudinal en mm (positivo en el sentido de avance).
+   Escala: entran LIM.vista mm de correa a lo alto y al menos LIM.ancho mm a lo ancho (la
+   correa de 80 mm, sus laterales de MDF y fondo blanco mate a los dos lados). */
 (function (g) {
   "use strict";
-  var LIM = g.RockU.LIM;
-  var GAPS = [35, 62, 48, 85, 41, 70, 55, 38];      // separación entre barras (mm), periodo 434
+  var R = g.RockU, LIM = R.LIM;
+  var GAPS = [38, 62, 47, 69, 41, 68];             // separación entre marcas (mm), periodo 325 = LIM.periodo
   var BARS = [], acc = 0;
   GAPS.forEach(function (gp) { BARS.push(acc); acc += gp; });
-  var DOTS = [[22, -24], [71, 30], [118, -14], [160, 28], [205, -30], [262, 12], [318, -20], [372, 24]]; // mm dentro del periodo
 
-  var BLUE = "#0072EF", BLUE_HI = "#4C9AF7";
+  var BLUE_HI = "#4C9AF7", WARN = "#F5B031", OUT = "#E8366F", INK = "#0E1A25";
 
-  function rng(seed) { var s = seed || 1; return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+  function rng(seed) { var s = Math.floor(Math.abs(seed) * 1000) % 2147483646 + 7; return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
 
-  /* piedra facetada como en el logo: anillo exterior, anillo interior y centro */
+  /* roca facetada e irregular: anillo exterior, anillo interior y centro */
   function rockPath(seed, w, h) {
-    var r = rng(Math.floor(seed * 1000) + 7), out = [], inn = [], n = 8;
+    var r = rng(seed), out = [], inn = [], n = 9;
     for (var i = 0; i < n; i++) {
-      var an = (i / n) * Math.PI * 2 + r() * 0.3;
-      var k = 0.74 + r() * 0.3;
+      var an = (i / n) * Math.PI * 2 + r() * 0.35;
+      var k = 0.72 + r() * 0.28;
       out.push([Math.cos(an) * w / 2 * k, Math.sin(an) * h / 2 * k]);
       var an2 = ((i + 0.5) / n) * Math.PI * 2 + r() * 0.3;
-      var k2 = 0.34 + r() * 0.2;
+      var k2 = 0.3 + r() * 0.22;
       inn.push([Math.cos(an2) * w / 2 * k2, Math.sin(an2) * h / 2 * k2]);
     }
     return { out: out, inn: inn, c: [(r() - 0.5) * w * 0.1, (r() - 0.5) * h * 0.1], r: r };
   }
 
-  function facet(ctx, pts, hit, L, w) {
-    var col;
-    if (hit) { col = "rgb(" + Math.round(8 + L * 74) + "," + Math.round(64 + L * 118) + "," + Math.round(176 + L * 76) + ")"; }
-    else { var gg = Math.round(30 + L * 66); col = "rgb(" + gg + "," + (gg + 8) + "," + (gg + 22) + ")"; }
-    ctx.fillStyle = col;
+  function facet(ctx, pts, L) {
+    var gg = Math.round(26 + L * 58);
+    ctx.fillStyle = "rgb(" + gg + "," + (gg + 4) + "," + (gg + 10) + ")";
     ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
     for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
     ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = hit ? "rgba(200,225,255,.16)" : "rgba(255,255,255,.06)"; ctx.lineWidth = 1; ctx.stroke();
+    ctx.strokeStyle = "rgba(255,255,255,.05)"; ctx.lineWidth = 1; ctx.stroke();
   }
 
-  function drawRock(ctx, s, rock, hit) {
+  function drawRock(ctx, X, Y, s, rock) {
     var p = rockPath(rock.seed, rock.w * s, rock.h * s), n = p.out.length, half = rock.w * s * 0.5;
     ctx.save();
-    ctx.translate(rock.x * s, rock.y * s);
-    ctx.fillStyle = "rgba(14,26,37,.22)";
-    ctx.beginPath(); ctx.ellipse(1.5 * s, 2.5 * s, rock.w * s * 0.5, rock.h * s * 0.46, 0, 0, 7); ctx.fill();
-    function lum(pt, jit) { var v = (-pt[0] * 0.6 - pt[1] * 0.8) / half; return Math.max(0, Math.min(1, 0.5 + v * 0.5 + jit)); }
+    ctx.translate(X(rock.x), Y(rock.y));
+    ctx.fillStyle = "rgba(14,26,37,.28)";
+    ctx.beginPath(); ctx.ellipse(1.5 * s, 2.5 * s, rock.w * s * 0.48, rock.h * s * 0.46, 0, 0, 7); ctx.fill();
+    function lum(pt, jit) { var v = (-pt[0] * 0.6 - pt[1] * 0.8) / half; return Math.max(0, Math.min(1, 0.45 + v * 0.45 + jit)); }
     for (var i = 0; i < n; i++) {
       var o1 = p.out[i], o2 = p.out[(i + 1) % n], i0 = p.inn[i], ip = p.inn[(i + n - 1) % n];
       var j1 = (p.r() - 0.5) * 0.28, j2 = (p.r() - 0.5) * 0.28, j3 = (p.r() - 0.5) * 0.2;
-      facet(ctx, [o1, o2, i0], hit, lum([(o1[0] + o2[0] + i0[0]) / 3, (o1[1] + o2[1] + i0[1]) / 3], j1), half);
-      facet(ctx, [o1, i0, ip], hit, lum([(o1[0] + i0[0] + ip[0]) / 3, (o1[1] + i0[1] + ip[1]) / 3], j2), half);
-      facet(ctx, [ip, i0, p.c], hit, lum([(ip[0] + i0[0]) / 2, (ip[1] + i0[1]) / 2], j3 + 0.08), half);
+      facet(ctx, [o1, o2, i0], lum([(o1[0] + o2[0] + i0[0]) / 3, (o1[1] + o2[1] + i0[1]) / 3], j1));
+      facet(ctx, [o1, i0, ip], lum([(o1[0] + i0[0] + ip[0]) / 3, (o1[1] + i0[1] + ip[1]) / 3], j2));
+      facet(ctx, [ip, i0, p.c], lum([(ip[0] + i0[0]) / 2, (ip[1] + i0[1]) / 2], j3 + 0.06));
     }
     ctx.restore();
   }
@@ -65,74 +65,113 @@
     ctx.stroke();
   }
 
-  /* st: {phase, vel, lat, ang, dist, rocks[], state, signal, calib}
-     o:  {ui:boolean, t:ms, tone:{...}} */
+  function label(ctx, txt, x, y, bg, fg, align) {
+    ctx.font = "650 11.5px Archivo, system-ui, sans-serif"; ctx.textBaseline = "middle";
+    var w = ctx.measureText(txt).width + 14, h = 20, x0 = align === "right" ? x - w : align === "left" ? x : x - w / 2;
+    ctx.fillStyle = bg; roundRect(ctx, x0, y - h / 2, w, h, 6); ctx.fill();
+    ctx.fillStyle = fg; ctx.textAlign = "left"; ctx.fillText(txt, x0 + 7, y + 0.5);
+  }
+
+  function fmt(v) { var r = Math.round(v * 10) / 10; return (r < 0 ? "-" : "+") + Math.abs(r).toFixed(1).replace(".", ","); }
+
+  /* st: {phase, vel, carga, borde, n, rocks[], state, signal, calib, luz}
+     o:  {ui:boolean, t:ms, overlayOnly:boolean} */
   function drawScene(ctx, W, H, st, o) {
     o = o || {};
     var ui = o.ui !== false, ov = !!o.overlayOnly;
-    var s = W / LIM.fov;
-    var cx = W / 2, cy = H / 2 - (ui ? 6 : 0);
-    var T = o.t || 0;
+    var M = LIM.medio, Z = LIM.bordeMargen;
+    var s = Math.min(H / LIM.vista, W / LIM.ancho);
+    var cx = W / 2, cy = H / 2;
+    function X(x) { return cx + x * s; }
+    function Y(y) { return cy + y * s; }
+    var T = o.t || 0, rocks = st.rocks || [];
+    var bl = X(-M), br = X(M);
 
-    // fondo de la cámara
     if (!ov) {
-    var bg = ctx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, "#0A131C"); bg.addColorStop(1, "#0F1B28");
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+      // fondo fuera de la correa: blanco mate (cartulina), sin rayas
+      ctx.fillStyle = "#F4F4F1"; ctx.fillRect(0, 0, W, H);
 
-    // belt
-    ctx.save();
-    ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
-    ctx.translate(cx, cy + st.lat * s);
-    ctx.rotate(st.ang * Math.PI / 180);
-    var hw = 75 * s, xr = W * 1.2;
-
-    // sombra bajo la correa
-    ctx.fillStyle = "rgba(0,0,0,.35)";
-    ctx.fillRect(-xr, -hw + 4 * s, xr * 2, hw * 2);
-    // cuerpo
-    var bgrad = ctx.createLinearGradient(0, -hw, 0, hw);
-    bgrad.addColorStop(0, "#F7F9FC"); bgrad.addColorStop(0.5, "#EEF2F7"); bgrad.addColorStop(1, "#E2E8F0");
-    ctx.fillStyle = bgrad; ctx.fillRect(-xr, -hw, xr * 2, hw * 2);
-    ctx.fillStyle = "rgba(14,26,37,.22)";
-    ctx.fillRect(-xr, -hw, xr * 2, Math.max(1, 1.2 * s));
-    ctx.fillRect(-xr, hw - Math.max(1, 1.2 * s), xr * 2, Math.max(1, 1.2 * s));
-
-    // líneas longitudinales (8 mm, a 10 mm del borde, centros a 61 mm)
-    ctx.fillStyle = "#0E1A25";
-    ctx.fillRect(-xr, -61 * s - 4 * s, xr * 2, 8 * s);
-    ctx.fillRect(-xr, 61 * s - 4 * s, xr * 2, 8 * s);
-
-    // marcas transversales y puntos (periodo 434 mm); x en campo visual -> centro en 0
-    var off = st.phase - LIM.fov / 2;
-    for (var n = -1; n <= 1; n++) {
-      for (var i = 0; i < BARS.length; i++) {
-        var xm = BARS[i] + 434 * n + off;
-        if (xm < -LIM.fov / 2 - 20 || xm > LIM.fov / 2 + 20) continue;
-        ctx.fillRect(xm * s - 3 * s, -57 * s, 6 * s, 114 * s);
+      // laterales de MDF: franja delgada oscura pegada por fuera de cada borde
+      var lat = LIM.lateral * s;
+      if (lat > 0) {
+        ctx.fillStyle = "#3B2F26";
+        ctx.fillRect(bl - lat, 0, lat, H); ctx.fillRect(br, 0, lat, H);
+        ctx.fillStyle = "rgba(255,255,255,.10)";
+        ctx.fillRect(bl - lat, 0, Math.max(1, 0.5 * s), H); ctx.fillRect(br + lat - Math.max(1, 0.5 * s), 0, Math.max(1, 0.5 * s), H);
       }
-      for (var j = 0; j < DOTS.length; j++) {
-        var dx = DOTS[j][0] + 434 * n + off;
-        if (dx < -LIM.fov / 2 - 20 || dx > LIM.fov / 2 + 20) continue;
-        ctx.beginPath(); ctx.arc(dx * s, DOTS[j][1] * s, 2.6 * s, 0, 7); ctx.fill();
+
+      // sombra suave bajo los laterales y cuerpo de la correa (foamy blanco)
+      ctx.fillStyle = "rgba(14,26,37,.10)";
+      ctx.fillRect(bl - lat - 1.5 * s, 0, 1.5 * s, H); ctx.fillRect(br + lat, 0, 1.5 * s, H);
+      ctx.fillStyle = "#FFFFFF"; ctx.fillRect(bl, 0, br - bl, H);
+      ctx.fillStyle = "rgba(14,26,37,.12)";
+      ctx.fillRect(bl, 0, Math.max(1, 0.5 * s), H); ctx.fillRect(br - Math.max(1, 0.5 * s), 0, Math.max(1, 0.5 * s), H);
+
+      // zona de borde: franja de borde_margen mm hacia adentro desde cada borde
+      [[bl, X(-M + Z)], [X(M - Z), br]].forEach(function (z) {
+        ctx.save();
+        ctx.fillStyle = "rgba(0,114,239,.09)"; ctx.fillRect(z[0], 0, z[1] - z[0], H);
+        ctx.beginPath(); ctx.rect(z[0], 0, z[1] - z[0], H); ctx.clip();
+        ctx.strokeStyle = "rgba(0,114,239,.16)"; ctx.lineWidth = 1;
+        for (var k = -W; k < H + W; k += 7) { ctx.beginPath(); ctx.moveTo(z[0], k); ctx.lineTo(z[1], k - (z[1] - z[0])); ctx.stroke(); }
+        ctx.restore();
+      });
+
+      // líneas de referencia: LIM.lineaW mm de ancho, centradas en ±LIM.lineaC
+      ctx.fillStyle = INK;
+      var lw = LIM.lineaW * s;
+      ctx.fillRect(X(-LIM.lineaC) - lw / 2, 0, lw, H);
+      ctx.fillRect(X(LIM.lineaC) - lw / 2, 0, lw, H);
+
+      // marcas transversales: cinta negra que cruza el ancho entre las líneas, avanzan con la correa
+      ctx.fillStyle = "rgba(14,26,37,.92)";
+      var P = LIM.periodo, mh = LIM.marcaW * s;
+      for (var n = -1; n <= 1; n++) {
+        for (var i = 0; i < BARS.length; i++) {
+          var ym = ((BARS[i] + st.phase) % P) - P / 2 + P * n;
+          var py = Y(ym);
+          if (py < -10 || py > H + 10) continue;
+          ctx.fillRect(X(-LIM.lineaC), py - mh / 2, 2 * LIM.lineaC * s, mh);
+        }
       }
+
+      // rocas
+      rocks.forEach(function (r) { drawRock(ctx, X, Y, s, r); });
+
+      // visor sobre rocas en la zona de borde o fuera de la correa
+      rocks.forEach(function (r) {
+        if (Math.abs(r.y) > LIM.vista / 2 + 10) return;
+        var fuera = R.rockFuera(r), enBorde = !fuera && R.rockBorde(r) < Z;
+        if (!fuera && !enBorde) return;
+        var pad = 6 * s, bw = r.w * s + pad * 2, bh = r.h * s + pad * 2;
+        var pulse = ui ? 0.75 + 0.25 * Math.sin(T / 260) : 1;
+        ctx.globalAlpha = pulse;
+        corners(ctx, X(r.x) - bw / 2, Y(r.y) - bh / 2, bw, bh, Math.max(4, 7 * s), Math.max(1.6, 2.2 * s * (ui ? 0.8 : 1)), fuera ? OUT : BLUE_HI);
+        ctx.globalAlpha = 1;
+      });
     }
 
-    // piedras (en coordenadas de la correa)
-    var rocks = st.rocks || [];
-    ctx.save(); ctx.translate(-LIM.fov / 2 * s, 0);
-    rocks.forEach(function (r) { drawRock(ctx, s, r, r.hit); });
-    // visor del logo sobre la piedra detectada
-    rocks.forEach(function (r) {
-      if (!r.hit || r.x > LIM.fov + 40) return;
-      var pad = 9 * s, bw = r.w * s + pad * 2, bh = r.h * s + pad * 2;
-      var pulse = ui ? 0.75 + 0.25 * Math.sin(T / 260) : 1;
-      ctx.globalAlpha = pulse;
-      corners(ctx, r.x * s - bw / 2, r.y * s - bh / 2, bw, bh, Math.max(5, 11 * s), Math.max(2, 3.2 * s * (ui ? 0.8 : 1)), BLUE_HI);
-      ctx.globalAlpha = 1;
-    });
-    ctx.restore();
-    ctx.restore();
+    // centro de la correa y centroide de la carga
+    if (!ov && st.signal !== false) {
+      ctx.save();
+      ctx.setLineDash([5, 5]); ctx.lineWidth = 1.2; ctx.strokeStyle = "rgba(14,26,37,.45)";
+      ctx.beginPath(); ctx.moveTo(cx + .5, 0); ctx.lineTo(cx + .5, H); ctx.stroke();
+      if (st.carga !== null && st.carga !== undefined) {
+        var bad = Math.abs(st.carga) > LIM.cargaMax, ccol = bad ? "#B87400" : "#0072EF";
+        var xc = X(st.carga);
+        ctx.setLineDash([]); ctx.lineWidth = ui ? 2 : 1.4; ctx.strokeStyle = ccol;
+        ctx.beginPath(); ctx.moveTo(xc, 0); ctx.lineTo(xc, H); ctx.stroke();
+        var dy = ui ? 44 : H / 2, dr = ui ? 7 : 4;
+        ctx.fillStyle = ccol;
+        ctx.beginPath(); ctx.moveTo(xc, dy - dr); ctx.lineTo(xc + dr, dy); ctx.lineTo(xc, dy + dr); ctx.lineTo(xc - dr, dy); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5; ctx.stroke();
+        if (ui) {
+          var right = st.carga >= 0;
+          label(ctx, "Carga " + fmt(st.carga) + " mm", xc + (right ? 12 : -12), dy, bad ? WARN : "#0072EF", bad ? INK : "#fff", right ? "left" : "right");
+        }
+      }
+      if (ui) label(ctx, "Centro", cx, H - 52, "rgba(14,26,37,.78)", "#E8EEF6", "center");
+      ctx.restore();
     }
 
     if (!ui) {
@@ -141,75 +180,48 @@
     }
 
     if (!ov) {
-    // referencia calibrada (posición nominal de las líneas)
-    ctx.save();
-    ctx.setLineDash([6, 5]); ctx.lineWidth = 1.2; ctx.strokeStyle = "rgba(76,154,247,.85)";
-    [-61, 61].forEach(function (y) { ctx.beginPath(); ctx.moveTo(0, cy + y * s); ctx.lineTo(W, cy + y * s); ctx.stroke(); });
-    ctx.restore();
-
-    // cota del desvío
-    if (Math.abs(st.lat) > 2.5 && st.signal) {
-      var xx = W - 92, y0 = cy - 61 * s, y1 = cy + st.lat * s - 61 * s;
-      var col = Math.abs(st.lat) > LIM.latMax ? "#F5B031" : "#93A3B8";
-      ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 1.6; ctx.setLineDash([]);
-      ctx.beginPath(); ctx.moveTo(xx, y0); ctx.lineTo(xx, y1); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(xx - 5, y0); ctx.lineTo(xx + 5, y0); ctx.moveTo(xx - 5, y1); ctx.lineTo(xx + 5, y1); ctx.stroke();
-      ctx.font = "600 12px Archivo, system-ui, sans-serif"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
-      ctx.fillText((st.lat > 0 ? "+" : "") + st.lat.toFixed(1) + " mm", xx - 10, (y0 + y1) / 2);
+      // regla en mm a lo ancho de la correa, con el límite de la carga
+      var ry = H - 24;
+      ctx.strokeStyle = "rgba(14,26,37,.55)"; ctx.fillStyle = "rgba(14,26,37,.75)"; ctx.lineWidth = 1;
+      ctx.font = "550 10.5px Archivo, system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+      ctx.beginPath(); ctx.moveTo(bl, ry); ctx.lineTo(br, ry);
+      var mx = Math.floor(M / 5) * 5;
+      for (var mm = -mx; mm <= mx; mm += 5) { var long = mm % 20 === 0; ctx.moveTo(X(mm), ry); ctx.lineTo(X(mm), ry - (long ? 8 : 4)); }
+      ctx.stroke();
+      [-2, -1, 0, 1, 2].forEach(function (k) { var v = k * 20; if (Math.abs(v) <= M) ctx.fillText(String(v), X(v), ry + 13); });
+      ctx.strokeStyle = "#B87400"; ctx.lineWidth = 2;
+      [-LIM.cargaMax, LIM.cargaMax].forEach(function (v) { ctx.beginPath(); ctx.moveTo(X(v), ry - 9); ctx.lineTo(X(v), ry + 3); ctx.stroke(); });
+      // rótulos de la zona de borde y del fondo
+      if (W > 420) {
+        ctx.fillStyle = "rgba(0,87,184,.85)"; ctx.font = "600 10.5px Archivo, system-ui, sans-serif";
+        ctx.save(); ctx.translate(X(M - Z / 2), H / 2); ctx.rotate(Math.PI / 2); ctx.fillText("Zona de borde " + Z + " mm", 0, 3.5); ctx.restore();
+        ctx.save(); ctx.translate(X(-M + Z / 2), H / 2); ctx.rotate(-Math.PI / 2); ctx.fillText("Zona de borde " + Z + " mm", 0, 3.5); ctx.restore();
+      }
     }
 
-    // sensor HC-SR04 y su cono
-    var sx = LIM.sensorX * s;
-    var hit = rocks.some(function (r) { return r.hit && Math.abs(r.x - LIM.sensorX) < r.w / 2 + 6; });
-    var seen = rocks.some(function (r) { return Math.abs(r.x - LIM.sensorX) < r.w / 2 + 3; });
-    var top = 12, bot = cy + 75 * s + 6;
-    if (seen && st.signal) {
-      var cg = ctx.createLinearGradient(0, top + 16, 0, bot);
-      cg.addColorStop(0, "rgba(61,145,245,.34)"); cg.addColorStop(1, "rgba(61,145,245,.05)");
-      ctx.fillStyle = cg;
-      ctx.beginPath(); ctx.moveTo(sx - 5, top + 16); ctx.lineTo(sx + 5, top + 16); ctx.lineTo(sx + 34 * s, bot); ctx.lineTo(sx - 34 * s, bot); ctx.closePath(); ctx.fill();
-    }
-    ctx.setLineDash([3, 4]); ctx.strokeStyle = "rgba(147,163,184,.55)"; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(sx, top + 16); ctx.lineTo(sx, bot); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = seen ? "#4C9AF7" : "#2B3C52";
-    roundRect(ctx, sx - 15, top, 30, 16, 4); ctx.fill();
-    ctx.fillStyle = "#0A131C";
-    ctx.beginPath(); ctx.arc(sx - 7, top + 8, 4, 0, 7); ctx.arc(sx + 7, top + 8, 4, 0, 7); ctx.fill();
-    ctx.fillStyle = "#93A3B8"; ctx.font = "500 11px Archivo, system-ui, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
-    ctx.fillText(st.signal ? "Sensor " + Math.round(st.dist) + " mm" : "Sensor sin datos", sx + 22, top + 8);
-
-    // regla en mm
-    var ry = H - 20;
-    ctx.strokeStyle = "rgba(147,163,184,.5)"; ctx.fillStyle = "rgba(147,163,184,.8)"; ctx.lineWidth = 1;
-    ctx.font = "500 10.5px Archivo, system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
-    ctx.beginPath(); ctx.moveTo(0, ry); ctx.lineTo(W, ry);
-    for (var mm = 0; mm <= LIM.fov; mm += 10) {
-      var long = mm % 50 === 0, x = mm * s;
-      ctx.moveTo(x, ry); ctx.lineTo(x, ry - (long ? 8 : 4));
-    }
-    ctx.stroke();
-    for (var m2 = 100; m2 <= 400; m2 += 100) ctx.fillText(m2 + " mm", m2 * s, ry + 12);
-
+    // poca luz: la escena sintética se oscurece en proporción (la imagen real ya viene oscura)
+    if (!ov && st.luz !== null && st.luz !== undefined && st.luz < 0.9) {
+      ctx.fillStyle = "rgba(5,10,16," + Math.min(0.7, (1 - st.luz) * 0.9).toFixed(3) + ")"; ctx.fillRect(0, 0, W, H);
     }
 
     // esquinas de visor del campo de cámara
-    corners(ctx, 12, 12, W - 24, H - 24, 18, 1.6, "rgba(232,238,246,.28)");
+    corners(ctx, 12, 12, W - 24, H - 24, 18, 1.6, "rgba(14,26,37,.30)");
 
     // velo según estado
     if (st.state === "DETENIDA") {
       ctx.fillStyle = "rgba(214,52,42,.10)"; ctx.fillRect(0, 0, W, H);
     }
-    if (st.state === "CALIBRANDO" && st.calib !== null) {
+    if (st.state === "CALIBRANDO" && st.calib !== null && st.calib !== undefined) {
       var px = 12 + (W - 24) * st.calib;
       var lg = ctx.createLinearGradient(px - 60, 0, px, 0);
-      lg.addColorStop(0, "rgba(76,154,247,0)"); lg.addColorStop(1, "rgba(76,154,247,.35)");
+      lg.addColorStop(0, "rgba(0,114,239,0)"); lg.addColorStop(1, "rgba(0,114,239,.30)");
       ctx.fillStyle = lg; ctx.fillRect(px - 60, 12, 60, H - 24);
-      ctx.fillStyle = BLUE_HI; ctx.fillRect(px - 1, 12, 2, H - 24);
+      ctx.fillStyle = "#0072EF"; ctx.fillRect(px - 1, 12, 2, H - 24);
     }
-    if (!st.signal) {
-      ctx.fillStyle = "rgba(10,19,28,.88)"; ctx.fillRect(0, 0, W, H);
+    if (st.signal === false) {
+      ctx.fillStyle = "rgba(10,19,28,.90)"; ctx.fillRect(0, 0, W, H);
       ctx.strokeStyle = "rgba(147,163,184,.10)"; ctx.lineWidth = 6;
-      for (var k = -H; k < W; k += 22) { ctx.beginPath(); ctx.moveTo(k, H); ctx.lineTo(k + H, 0); ctx.stroke(); }
+      for (var k2 = -H; k2 < W; k2 += 22) { ctx.beginPath(); ctx.moveTo(k2, H); ctx.lineTo(k2 + H, 0); ctx.stroke(); }
       ctx.fillStyle = "#E8EEF6"; ctx.font = "700 20px Archivo, system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillText("Sin imagen del teléfono", W / 2, H / 2 - 8);
       ctx.fillStyle = "#93A3B8"; ctx.font = "500 13px Archivo, system-ui, sans-serif";

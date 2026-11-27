@@ -11,7 +11,8 @@
     this.listeners = { event: [], state: [], eventEnd: [] };
     this.rocks = []; this.phase = 0; this.acc = 0;
     this.img = null; this.imgBusy = false; this.imgT = 0;
-    this.tg = { vel: 0, lat: 0, ang: 0 };
+    this.tg = { vel: 0, carga_lat: 0 };
+    this.nextGap = 0;
     this.offline = false;
     this.applySnapshot(snap);
     this.connect();
@@ -19,13 +20,15 @@
   Remote.prototype.on = function (n, fn) { this.listeners[n].push(fn); };
   Remote.prototype.emit = function (n, a, b) { var l = this.listeners[n]; for (var i = 0; i < l.length; i++) l[i](a, b); };
 
+  function sample(x) {
+    return { t: x.t, vel: x.vel, carga_lat: x.carga_lat === undefined ? null : x.carga_lat, n_rocas: x.n_rocas == null ? 0 : x.n_rocas, borde: x.borde === undefined ? null : x.borde, state: x.estado };
+  }
+
   Remote.prototype.fixEvent = function (e) {
     var sn = e.snap || {};
     var ev = { id: e.id, t: e.t, tipo: e.tipo, dur: e.dur_s === undefined ? e.dur : e.dur_s, detalle: e.detalle || "", valor: e.valor || "", foto: e.foto || null, snap: sn };
-    if (sn.phase === undefined) sn.phase = (e.id * 97) % 434;
-    if (!sn.rocks) {
-      sn.rocks = e.tipo === "OBJETO_DETECTADO" ? [{ x: 170 + (e.id * 37) % 100, y: ((e.id * 13) % 50) - 25, w: 48, h: 40, ht: LIM.base - (sn.dist || 80), seed: e.id, hit: true }] : [];
-    }
+    if (sn.phase === undefined) sn.phase = (e.id * 97) % LIM.periodo;
+    if (!sn.rocks) sn.rocks = e.tipo === "SIN_SENAL" ? [] : R.rocksFor(e.tipo, sn, e.id * 7.3);
     return ev;
   };
 
@@ -35,20 +38,42 @@
     this.cand = { state: c.estado || d.estado, n: c.n || 0, need: c.need || 1 };
     var m = d.medida || {};
     var o = this.m || {};
-    this.m = { vel: m.vel == null ? (o.vel || 0) : m.vel, lat: m.lat == null ? (o.lat || 0) : m.lat, ang: m.ang == null ? (o.ang || 0) : m.ang, dist: m.dist == null ? (o.dist || LIM.base) : m.dist };
-    this.signal = d.senal; this.fps = d.fps || 0; this.lat = d.latencia_ms || 0;
-    this.cpu = d.cpu || 0; this.temp = d.temp_c || 0; this.lastEventT = d.esp_ultimo_ms || 0;
+    // carga_lat y borde pueden ser null (sin rocas): se respeta el null
+    this.m = {
+      vel: m.vel == null ? (o.vel || 0) : m.vel,
+      carga_lat: m.carga_lat === undefined ? null : m.carga_lat,
+      n_rocas: m.n_rocas == null ? 0 : m.n_rocas,
+      borde: m.borde === undefined ? null : m.borde
+    };
+    this.signal = d.senal; this.fps = d.fps || 0; this.latencia = d.latencia_ms || 0;
+    this.cpu = d.cpu || 0; this.temp = d.temp_c || 0;
     this.calibP = d.calibrando ? d.calibrando.progreso : null;
     this.muted = !!d.silenciada;
-    this.tg = { vel: this.m.vel, lat: this.m.lat, ang: this.m.ang };
+    // aviso de luz insuficiente (no es un estado); luz_rel null si no se sabe
+    this.luzBaja = !!d.luz_baja;
+    this.luzRel = d.luz_rel === undefined ? null : d.luz_rel;
+    this.tg = { vel: this.m.vel, carga_lat: this.m.carga_lat || 0 };
   };
 
   Remote.prototype.applySnapshot = function (s) {
     var self = this;
     this.fuente = s.fuente;
-    if (s.limites) { LIM.velMin = s.limites.vel_min; LIM.latMax = s.limites.lat_max; LIM.angMax = s.limites.ang_max; LIM.base = s.limites.dist_base; LIM.objDrop = s.limites.obj_caida; }
+    var L = s.limites;
+    if (L) {
+      if (L.vel_min != null) LIM.velMin = L.vel_min;
+      if (L.carga_max != null) LIM.cargaMax = L.carga_max;
+      if (L.borde_margen != null) LIM.bordeMargen = L.borde_margen;
+    }
+    // geometría de la correa (mm): el panel dibuja y mide con estos valores
+    var G = s.geometria;
+    if (G) {
+      if (G.ancho_correa > 0) LIM.medio = G.ancho_correa / 2;
+      if (G.dist_lineas > 0) LIM.lineaC = G.dist_lineas / 2;
+      if (G.ancho_linea > 0) LIM.lineaW = G.ancho_linea;
+      if (G.ancho_lateral != null && G.ancho_lateral >= 0) LIM.lateral = G.ancho_lateral;
+    }
     this.applyTick(s);
-    this.samples = (s.muestras || []).map(function (x) { return { t: x.t, vel: x.vel, lat: x.lat, ang: x.ang, dist: x.dist, state: x.estado }; });
+    this.samples = (s.muestras || []).map(sample);
     this.segments = (s.segmentos || []).map(function (x) { return { state: x.estado, t0: x.t0, t1: x.t1 }; });
     this.events = (s.eventos || []).map(function (e) { return self.fixEvent(e); });
     this.openEvent = null;
@@ -65,7 +90,7 @@
     es.addEventListener("tick", function (e) { var d = J(e); if (d) { self.offline = false; self.applyTick(d); } });
     es.addEventListener("muestra", function (e) {
       var d = J(e); if (!d) return;
-      self.samples.push({ t: d.t, vel: d.vel, lat: d.lat, ang: d.ang, dist: d.dist, state: d.estado });
+      self.samples.push(sample(d));
       if (self.samples.length > 900) self.samples.shift();
     });
     es.addEventListener("estado", function (e) {
@@ -79,7 +104,6 @@
       var d = J(e); if (!d) return;
       var ev = self.fixEvent(d);
       self.events.unshift(ev); self.openEvent = ev;
-      if (ev.tipo === "OBJETO_DETECTADO") self.rocks.push({ x: LIM.sensorX, y: ev.snap.rocks[0].y, w: 48, h: 40, ht: 40, seed: ev.id, hit: true });
       self.emit("event", ev);
     });
     es.addEventListener("evento_fin", function (e) {
@@ -112,12 +136,41 @@
     return null;
   };
 
-  /* avance visual: la escena sintética sigue la velocidad medida; en la fuente real se pide el frame anotado */
+  /* avance visual: con la fuente sim del servidor se dibuja una escena sintética coherente con la
+     medida (rocas alrededor de carga_lat, una roca en el borde o fuera según el estado);
+     con la fuente real se pide el frame anotado */
   Remote.prototype.update = function (dt) {
-    var adv = (this.m.vel || 0) * 10 * Math.min(dt, 1);
-    this.phase = (this.phase + adv) % 434;
-    for (var i = this.rocks.length - 1; i >= 0; i--) { this.rocks[i].x += adv; if (this.rocks[i].x > LIM.fov + 80) this.rocks.splice(i, 1); }
-    if (this.fuente === "real") this.pollFrame();
+    dt = Math.min(dt, 1);
+    var adv = (this.m.vel || 0) * 10 * dt, m = this.m, st = this.state;
+    this.phase = (this.phase + adv) % LIM.periodo;
+    var c = m.carga_lat == null ? 0 : m.carga_lat, side = c < 0 ? -1 : 1;
+    var wantEdge = st === "ROCA_EN_BORDE" && m.borde != null && m.borde >= 0;
+    var wantOut = st === "ROCA_FUERA" && m.borde != null && m.borde < 0;
+    for (var i = this.rocks.length - 1; i >= 0; i--) {
+      var r = this.rocks[i];
+      if (r.out && !wantOut) { this.rocks.splice(i, 1); continue; }
+      if (r.out) { var w = Math.max(8, Math.min(20, -m.borde * 1.6)); r.w = w; r.h = w * 0.9; r.x = side * (LIM.medio - m.borde - w / 2); continue; }
+      r.y += adv;
+      if (r.y > 150) this.rocks.splice(i, 1);
+    }
+    if (this.fuente === "real") { this.pollFrame(); return; }
+    if (m.n_rocas > 0 || m.carga_lat != null) {
+      this.nextGap -= adv;
+      if (this.nextGap <= 0 && adv > 0) {
+        var wr = 12 + Math.random() * 13, lim = LIM.medio - LIM.bordeMargen - 2 - wr / 2;
+        var x = Math.max(-lim, Math.min(lim, c + (Math.random() - 0.5) * 26));
+        this.rocks.push({ x: x, y: -150, w: wr, h: wr * (0.75 + Math.random() * 0.3), seed: Math.random() * 1000 });
+        this.nextGap = 28 + Math.random() * 27;
+      }
+    }
+    var has = function (f) { return this.rocks.some(f); }.bind(this);
+    if (wantEdge && !has(function (r) { return !r.out && Math.abs(r.y) < 80 && R.rockBorde(r) < LIM.bordeMargen; })) {
+      var we = 14;
+      this.rocks.push({ x: side * (LIM.medio - m.borde - we / 2), y: -60, w: we, h: 12, seed: Math.random() * 1000 });
+    }
+    if (wantOut && !has(function (r) { return r.out; })) {
+      this.rocks.push({ out: true, rest: true, x: side * (LIM.medio + 5), y: (Math.random() - 0.5) * 60, w: 12, h: 11, seed: Math.random() * 1000 });
+    }
   };
   Remote.prototype.pollFrame = function () {
     var now = performance.now(), self = this;
@@ -130,8 +183,8 @@
   };
   Remote.prototype.visual = function () {
     return {
-      phase: this.phase, vel: this.m.vel, lat: this.m.lat, ang: this.m.ang, dist: this.m.dist,
-      rocks: this.rocks, state: this.state, signal: this.signal, calib: this.calibProgress(), image: this.fuente === "real" ? this.img : null
+      phase: this.phase, vel: this.m.vel, carga: this.m.carga_lat, borde: this.m.borde, n: this.m.n_rocas,
+      rocks: this.rocks, state: this.state, signal: this.signal, luz: this.luzRel, calib: this.calibProgress(), image: this.fuente === "real" ? this.img : null
     };
   };
   Remote.prototype.stats = R.Sim.prototype.stats;

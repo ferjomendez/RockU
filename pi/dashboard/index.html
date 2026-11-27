@@ -22,7 +22,6 @@
     <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
     <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.5 18h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
-    <symbol id="i-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 3v3m6-3v3M9 18v3m6-3v3M3 9h3m-3 6h3m12-6h3m-3 6h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
     <symbol id="i-board" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="12" r="1.6" fill="currentColor"/><path d="M12.5 12h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
   </defs>
 </svg>
@@ -41,7 +40,7 @@
         <g class="m-wheel"><circle cx="19" cy="53.5" r="5.6"/><circle cx="46" cy="53.5" r="5.6"/><circle cx="74" cy="53.5" r="5.6"/><circle cx="101" cy="53.5" r="5.6"/></g>
       </svg>
       <span class="word">Rock<span>U</span></span>
-      <span class="brand-sub"><b>Correa C-01</b>Monitoreo en tiempo real</span>
+      <span class="brand-sub"><b>Correa C-01</b>Estado de la carga en tiempo real</span>
     </a>
 
     <div class="top-actions">
@@ -63,19 +62,24 @@
 
     <!-- Cámara -->
     <section class="cam" aria-label="Vista de la cámara">
-      <canvas id="scene" aria-label="Vista cenital de la correa transportadora"></canvas>
+      <canvas id="scene" aria-label="Vista cenital de la correa transportadora y su carga de rocas"></canvas>
       <div class="cam-tag"><svg class="ico"><use href="#i-phone"/></svg>Cámara cenital <b id="camRes">1080x1440</b></div>
       <div class="cam-meta"><span id="camFps">14,6 fps</span><span id="camLat">70 ms</span></div>
       <div class="cam-state" id="camState" data-tone="ok"><i></i><span id="camStateTxt">Normal</span></div>
+      <div class="cam-luz" id="camLuz" hidden><svg class="ico"><use href="#i-sun"/></svg>Luz insuficiente</div>
     </section>
 
     <!-- Estado -->
     <section class="state" id="state" data-tone="ok" aria-live="polite">
       <div class="state-head">
-        <div class="state-kicker">Estado de la correa</div>
+        <div class="state-kicker">Estado de la carga</div>
         <div class="state-name"><i class="pulse"></i><span id="stName">Normal</span></div>
-        <p class="state-text" id="stText">La correa avanza y los bordes están dentro de los límites.</p>
+        <p class="state-text" id="stText">La correa avanza y la carga va centrada y lejos de los bordes.</p>
         <div class="state-time"><span id="stSince">00:00</span><em>en este estado</em></div>
+      </div>
+      <div class="luz-band" id="luzBand" role="status" hidden>
+        <svg class="ico"><use href="#i-sun"/></svg>
+        <div><b>Luz insuficiente</b><span id="luzTxt">Las alarmas de roca quedan en pausa hasta que vuelva la luz.</span></div>
       </div>
       <div class="confirm" id="confirm">
         <div class="confirm-top"><span id="confirmTxt">Estado confirmado</span><b id="confirmN"></b></div>
@@ -88,34 +92,27 @@
     <section class="kpis" aria-label="Indicadores">
       <article class="kpi" id="kVel">
         <header><h3>Velocidad</h3><span class="chip" id="kVelChip">En rango</span></header>
-        <div class="kpi-val"><b id="vVel">10,0</b><span>cm/s</span></div>
-        <div class="scale" id="sVel"><i class="zone" style="left:33.3%;width:66.7%"></i><i class="mk" id="mVel"></i></div>
+        <div class="kpi-val"><b id="vVel">8,0</b><span>cm/s</span></div>
+        <div class="scale" id="sVel"><i class="zone" style="left:10%;width:90%"></i><i class="mk" id="mVel"></i></div>
         <div class="scale-lab"><span>0</span><span>5</span><span>10</span><span>15</span></div>
       </article>
-      <article class="kpi" id="kLat">
-        <header><h3>Desvío lateral</h3><span class="chip" id="kLatChip">En rango</span></header>
-        <div class="kpi-val"><b id="vLat">+0,0</b><span>mm</span></div>
-        <div class="scale" id="sLat"><i class="zone bad" style="left:0;width:25%"></i><i class="zone bad" style="right:0;width:25%"></i><i class="center"></i><i class="mk" id="mLat"></i></div>
-        <div class="scale-lab"><span>-16</span><span>-8</span><span>0</span><span>8</span><span>16</span></div>
+      <article class="kpi" id="kCarga">
+        <header><h3>Carga lateral</h3><span class="chip" id="kCargaChip">Centrada</span></header>
+        <div class="kpi-val"><b id="vCarga">+0,0</b><span>mm del centro</span></div>
+        <div class="scale" id="sCarga"><i class="zone bad" style="left:0;width:25%"></i><i class="zone bad" style="right:0;width:25%"></i><i class="center"></i><i class="mk" id="mCarga"></i></div>
+        <div class="scale-lab abs"><span style="left:0">-20</span><span class="mid" style="left:25%">-10</span><span class="mid" style="left:50%">0</span><span class="mid" style="left:75%">+10</span><span style="right:0">+20</span></div>
       </article>
-      <article class="kpi" id="kAng">
-        <header><h3>Ángulo</h3><span class="chip" id="kAngChip">En rango</span></header>
-        <div class="kpi-row">
-          <div class="kpi-val"><b id="vAng">+0,0</b><span>grados</span></div>
-          <svg class="dial" viewBox="0 0 120 70" aria-hidden="true">
-            <path class="d-bad" d="M10 62 A50 50 0 0 1 30.6 21.5" />
-            <path class="d-bad" d="M89.4 21.5 A50 50 0 0 1 110 62" />
-            <path class="d-track" d="M10 62 A50 50 0 0 1 110 62" />
-            <g id="needle"><line x1="60" y1="62" x2="60" y2="20" /><circle cx="60" cy="62" r="5" /></g>
-          </svg>
-        </div>
-        <div class="scale-lab dial-lab"><span>-5</span><span>0</span><span>5</span></div>
+      <article class="kpi" id="kRocas">
+        <header><h3>Rocas en la vista</h3><span class="chip" id="kRocasChip">Con carga</span></header>
+        <div class="kpi-val"><b id="vRocas">0</b><span>rocas</span></div>
+        <div class="scale" id="sRocas"><i class="mk" id="mRocas"></i></div>
+        <div class="scale-lab"><span>0</span><span>6</span><span>12</span></div>
       </article>
-      <article class="kpi" id="kDist">
-        <header><h3>Sensor de distancia</h3><span class="chip" id="kDistChip">Correa vacía</span></header>
-        <div class="kpi-val"><b id="vDist">120</b><span>mm</span></div>
-        <div class="scale" id="sDist"><i class="zone bad" style="left:0;width:55%"></i><i class="base" style="left:80%"></i><i class="mk" id="mDist"></i></div>
-        <div class="scale-lab abs"><span style="left:0">40</span><span class="mid" style="left:80%">Base 120</span><span style="right:0">140</span></div>
+      <article class="kpi" id="kBorde">
+        <header><h3>Margen al borde</h3><span class="chip" id="kBordeChip">Lejos del borde</span></header>
+        <div class="kpi-val"><b id="vBorde">--</b><span>mm</span></div>
+        <div class="scale" id="sBorde"><i class="zone out" style="left:0;width:27.3%"></i><i class="zone edge" style="left:27.3%;width:10.9%"></i><i class="base" style="left:27.3%"></i><i class="mk" id="mBorde"></i></div>
+        <div class="scale-lab abs"><span style="left:0">-15</span><span class="mid" style="left:27.3%">0</span><span class="mid" style="left:63.6%">20</span><span style="right:0">40</span></div>
       </article>
     </section>
 
@@ -123,7 +120,7 @@
     <section class="charts panel">
       <header class="p-head">
         <h2>Últimos 5 minutos</h2>
-        <div class="legend"><span><i class="lg-line"></i>Medida</span><span><i class="lg-limit"></i>Límite</span><span><i class="lg-band"></i>Fuera de lo normal</span></div>
+        <div class="legend"><span><i class="lg-line"></i>Medida</span><span><i class="lg-limit"></i>Límite</span><span><i class="lg-base"></i>Centro o borde</span><span><i class="lg-band"></i>Fuera de lo normal</span></div>
       </header>
       <div class="chart-box"><canvas id="chart"></canvas><div class="tip" id="tip" hidden></div></div>
     </section>
@@ -136,7 +133,7 @@
           <div><dt>Detenciones</dt><dd id="avDet">0</dd></div>
           <div><dt>Tiempo detenido</dt><dd id="avStop">00:00</dd></div>
           <div><dt>Entre detenciones</dt><dd id="avMtbf">sin datos</dd></div>
-          <div><dt>Objetos detectados</dt><dd id="avObj">0</dd></div>
+          <div><dt>Alertas de carga</dt><dd id="avCarga">0</dd></div>
         </dl>
       </section>
 
@@ -147,11 +144,6 @@
             <svg class="ico"><use href="#i-phone"/></svg>
             <div><b>Teléfono, CorreaCam</b><small id="hPhoneTxt">192.168.1.84, 14,6 fps</small></div>
             <span class="chip" id="hPhoneChip">En línea</span>
-          </li>
-          <li id="hEsp" data-tone="ok">
-            <svg class="ico"><use href="#i-chip"/></svg>
-            <div><b>ESP32, HC-SR04</b><small id="hEspTxt">192.168.1.86, último evento hace 7 min</small></div>
-            <span class="chip" id="hEspChip">En línea</span>
           </li>
           <li id="hPi" data-tone="ok">
             <svg class="ico"><use href="#i-board"/></svg>
@@ -178,10 +170,11 @@
         <h2>Registro de eventos</h2>
         <div class="filters" id="filters" role="group" aria-label="Filtrar eventos">
           <button type="button" class="f on" data-f="ALL">Todos <b id="cAll">0</b></button>
-          <button type="button" class="f" data-f="DETENIDA">Detenida <b id="cDET">0</b></button>
-          <button type="button" class="f" data-f="DESALINEADA">Desalineada <b id="cDES">0</b></button>
-          <button type="button" class="f" data-f="OBJETO_DETECTADO">Objeto <b id="cOBJ">0</b></button>
-          <button type="button" class="f" data-f="SIN_SENAL">Sin señal <b id="cOFF">0</b></button>
+          <button type="button" class="f" data-f="ROCA_FUERA">Roca fuera <b>0</b></button>
+          <button type="button" class="f" data-f="ROCA_EN_BORDE">Roca en borde <b>0</b></button>
+          <button type="button" class="f" data-f="CARGA_DESCENTRADA">Descentrada <b>0</b></button>
+          <button type="button" class="f" data-f="DETENIDA">Detenida <b>0</b></button>
+          <button type="button" class="f" data-f="SIN_SENAL">Sin señal <b>0</b></button>
         </div>
       </header>
       <div class="ev-scroll">
@@ -209,19 +202,18 @@
     <div class="scn">
       <button type="button" data-s="normal">Volver a normal</button>
       <button type="button" data-s="detener">Detener la correa</button>
-      <button type="button" data-s="izquierda">Desalinear a la izquierda</button>
-      <button type="button" data-s="derecha">Desalinear a la derecha</button>
-      <button type="button" data-s="angulo">Girar la correa</button>
-      <button type="button" data-s="objeto">Pasar una piedra</button>
+      <button type="button" data-s="descentrada">Descentrar la carga</button>
+      <button type="button" data-s="borde">Roca en el borde</button>
+      <button type="button" data-s="fuera">Roca fuera de la correa</button>
       <button type="button" data-s="senal">Cortar la señal</button>
+      <button type="button" data-s="luz">Bajar la luz</button>
       <button type="button" data-s="calibrar">Calibrar</button>
     </div>
 
     <h3>Ajuste manual</h3>
-    <div class="sl"><label for="slVel">Velocidad <b id="slVelV">10,0 cm/s</b></label><input id="slVel" type="range" min="0" max="15" step="0.1" value="10"></div>
-    <div class="sl"><label for="slLat">Desvío lateral <b id="slLatV">0,0 mm</b></label><input id="slLat" type="range" min="-16" max="16" step="0.5" value="0"></div>
-    <div class="sl"><label for="slAng">Ángulo <b id="slAngV">0,0°</b></label><input id="slAng" type="range" min="-5" max="5" step="0.1" value="0"></div>
-    <p class="hint">Límites del clasificador: detenida bajo 0.8 cm/s, desvío mayor a 8 mm, ángulo mayor a 2°. Cada estado se confirma si se mantiene unos segundos.</p>
+    <div class="sl"><label for="slVel">Velocidad <b id="slVelV">8,0 cm/s</b></label><input id="slVel" type="range" min="0" max="15" step="0.1" value="8"></div>
+    <div class="sl"><label for="slCarga">Carga lateral <b id="slCargaV">0,0 mm</b></label><input id="slCarga" type="range" min="-20" max="20" step="0.5" value="0"></div>
+    <p class="hint" id="simHint">Límites del clasificador: detenida bajo 1,5 cm/s, carga descentrada a más de 10 mm del centro, zona de borde de 6 mm.</p>
   </div>
 </aside>
 <div class="scrim" id="scrim" hidden></div>

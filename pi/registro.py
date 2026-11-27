@@ -14,6 +14,7 @@ import threading
 from datetime import datetime
 
 LOTE_MUESTRAS = 10          # filas por escritura
+COLUMNAS_MUESTRAS = {"t", "vel", "carga_lat", "n_rocas", "borde", "estado"}
 SEPARADORES = {",": ",", ";": ";", "tab": "\t", "\\t": "\t"}
 
 
@@ -30,6 +31,7 @@ def separador(valor):
 class Registro:
     def __init__(self, ruta="rockU.db"):
         self.ruta = ruta
+        self.migrada = None     # nombre de la tabla vieja si hubo migracion
         self._lock = threading.RLock()
         self._db = sqlite3.connect(ruta, check_same_thread=False)
         self._db.row_factory = sqlite3.Row
@@ -37,9 +39,10 @@ class Registro:
             if ruta != ":memory:":
                 self._db.execute("PRAGMA journal_mode=WAL")
             self._db.execute("PRAGMA synchronous=NORMAL")
+            self._migrar()
             self._db.executescript("""
                 CREATE TABLE IF NOT EXISTS muestras (
-                    t INTEGER NOT NULL, vel REAL, lat REAL, ang REAL, dist REAL, estado TEXT);
+                    t INTEGER NOT NULL, vel REAL, carga_lat REAL, n_rocas INTEGER, borde REAL, estado TEXT);
                 CREATE INDEX IF NOT EXISTS ix_muestras_t ON muestras(t);
                 CREATE TABLE IF NOT EXISTS eventos (
                     id INTEGER PRIMARY KEY AUTOINCREMENT, t INTEGER NOT NULL, tipo TEXT NOT NULL,
@@ -49,10 +52,27 @@ class Registro:
             self._db.commit()
         self._buf = []
 
+    def _migrar(self):
+        """Si `muestras` tiene el esquema anterior (lat, ang, dist), la renombra a
+        muestras_v1 para crear la nueva. Los eventos no se tocan."""
+        cols = [r[1] for r in self._db.execute("PRAGMA table_info(muestras)").fetchall()]
+        if not cols or COLUMNAS_MUESTRAS <= set(cols):
+            return
+        destino = "muestras_v1"
+        n = 1
+        while self._db.execute("SELECT 1 FROM sqlite_master WHERE name=?", (destino,)).fetchone():
+            n += 1
+            destino = "muestras_v%d" % n
+        self._db.execute("DROP INDEX IF EXISTS ix_muestras_t")
+        self._db.execute("ALTER TABLE muestras RENAME TO " + destino)
+        self._db.commit()
+        self.migrada = destino
+
     # ---------- escritura ----------
     def guardar_muestra(self, m):
         with self._lock:
-            self._buf.append((m["t"], m["vel"], m["lat"], m["ang"], m["dist"], m["estado"]))
+            self._buf.append((m["t"], m.get("vel"), m.get("carga_lat"), m.get("n_rocas"),
+                              m.get("borde"), m["estado"]))
             if len(self._buf) >= LOTE_MUESTRAS:
                 self._flush()
 
@@ -116,7 +136,7 @@ class Registro:
         with self._lock:
             self._flush()
             filas = self._db.execute(
-                "SELECT t, vel, lat, ang, dist, estado FROM muestras ORDER BY t DESC LIMIT ?", (limite,)).fetchall()
+                "SELECT t, vel, carga_lat, n_rocas, borde, estado FROM muestras ORDER BY t DESC LIMIT ?", (limite,)).fetchall()
         return [dict(r) for r in reversed(filas)]
 
     def cargar_eventos(self, limite=200, tipo=None, desde=None):
@@ -181,10 +201,12 @@ class Registro:
         with self._lock:
             self._flush()
             filas = self._db.execute(
-                "SELECT t, vel, lat, ang, dist, estado FROM muestras WHERE 1=1" + extra + " ORDER BY t", args).fetchall()
-        datos = ([_iso(r["t"]), r["t"], _num(r["vel"]), _num(r["lat"]), _num(r["ang"]), _num(r["dist"]), r["estado"]]
+                "SELECT t, vel, carga_lat, n_rocas, borde, estado FROM muestras WHERE 1=1" + extra + " ORDER BY t",
+                args).fetchall()
+        datos = ([_iso(r["t"]), r["t"], _num(r["vel"]), _num(r["carga_lat"]),
+                  "" if r["n_rocas"] is None else int(r["n_rocas"]), _num(r["borde"]), r["estado"]]
                  for r in filas)
-        cab = ["fecha_hora", "t_ms", "vel_cm_s", "desvio_mm", "angulo_deg", "distancia_mm", "estado"]
+        cab = ["fecha_hora", "t_ms", "vel_cm_s", "carga_lat_mm", "n_rocas", "borde_mm", "estado"]
         return self._csv(cab, datos, sep)
 
     def cerrar(self):

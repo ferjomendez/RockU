@@ -1,16 +1,18 @@
 /* RockU: lógica del panel web. Usa el simulador (sim.js) y dibuja la escena (scene.js). */
 (function () {
   "use strict";
-  var R = window.RockU, ST = R.STATES, ORDER = R.ORDER, LIM = R.LIM, NEED = R.NEED;
+  var R = window.RockU, ST = R.STATES, ORDER = R.ORDER, LIM = R.LIM;
   var root = document.documentElement;
   function $(id) { return document.getElementById(id); }
   function pad(n) { return n < 10 ? "0" + n : "" + n; }
-  function f(v, d) { return v.toFixed(d).replace(".", ","); }
+  function f(v, d) { var t = v.toFixed(d); if (/^-0[.,]?0*$/.test(t)) t = t.slice(1); return t.replace(".", ","); }
   function sf(v, d) { var r = Math.round(Math.abs(v) * Math.pow(10, d)) / Math.pow(10, d); return (v < 0 && r !== 0 ? "-" : "+") + f(r, d); }
   function mmss(sec) { sec = Math.max(0, Math.round(sec)); var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60; return (h ? h + ":" + pad(m) : pad(m)) + ":" + pad(s); }
   function hms(t) { var d = new Date(t); return pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds()); }
   function hm(t) { var d = new Date(t); return pad(d.getHours()) + ":" + pad(d.getMinutes()); }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function esc(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  var CMAX = 20, BMIN = -15, BMAX = 40; // escalas de carga lateral y margen al borde (mm)
   function setText(el, v) { if (el.textContent !== v) el.textContent = v; }
   function ago(t) {
     var s = Math.round((Date.now() - t) / 1000);
@@ -26,7 +28,7 @@
   var colors = {};
   function readColors() {
     var cs = getComputedStyle(root);
-    ["--fg", "--fg-2", "--fg-3", "--chart-grid", "--chart-line", "--chart-fill", "--stop", "--warn", "--obj", "--off", "--accent", "--panel", "--ok", "--idle"].forEach(function (k) { colors[k] = cs.getPropertyValue(k).trim(); });
+    ["--fg", "--fg-2", "--fg-3", "--chart-grid", "--chart-line", "--chart-fill", "--stop", "--warn", "--obj", "--out", "--off", "--accent", "--panel", "--ok", "--idle"].forEach(function (k) { colors[k] = cs.getPropertyValue(k).trim(); });
   }
   function isDark() {
     var a = root.getAttribute("data-theme");
@@ -46,6 +48,15 @@
 
   /* ---------- simulador ---------- */
   R.sim = sim;
+  // zonas de las escalas según los límites vigentes (en modo real salen de calibracion.json)
+  (function () {
+    var zc = clamp((CMAX - LIM.cargaMax) / (2 * CMAX) * 100, 0, 50) + "%";
+    document.querySelectorAll("#sCarga .zone.bad").forEach(function (z) { z.style.width = zc; });
+    var ze = document.querySelector("#sBorde .zone.edge");
+    if (ze) ze.style.width = clamp(LIM.bordeMargen / (BMAX - BMIN) * 100, 0, 75) + "%";
+    var zv = document.querySelector("#sVel .zone");
+    if (zv) { var v0 = clamp(LIM.velMin / 15 * 100, 0, 100); zv.style.left = v0 + "%"; zv.style.width = (100 - v0) + "%"; }
+  })();
   $("swAuto").checked = sim.auto;
   if (sim.remote) {
     var live = sim.fuente === "real";
@@ -85,7 +96,7 @@
   });
 
   /* ---------- toasts ---------- */
-  var TCOL = { ok: "#2FC47A", stop: "#FF6256", warn: "#F5B031", obj: "#4C9AF7", off: "#93A3B8", idle: "#93A3B8" };
+  var TCOL = { ok: "#2FC47A", stop: "#FF6256", warn: "#F5B031", obj: "#4C9AF7", out: "#FF5C8A", off: "#93A3B8", idle: "#93A3B8" };
   function toast(msg, tone) {
     var box = $("toasts");
     while (box.children.length >= 3) box.removeChild(box.firstChild);
@@ -99,8 +110,9 @@
   sim.on("event", function (ev) {
     var m = ev.snap, msg;
     if (ev.tipo === "DETENIDA") msg = "La correa se detuvo";
-    else if (ev.tipo === "DESALINEADA") msg = "Correa desalineada, desvío " + sf(m.lat, 1) + " mm";
-    else if (ev.tipo === "OBJETO_DETECTADO") msg = "Objeto detectado a " + Math.round(m.dist) + " mm del sensor";
+    else if (ev.tipo === "CARGA_DESCENTRADA") msg = "Carga descentrada, " + (m.carga_lat == null ? "sin dato" : sf(m.carga_lat, 1) + " mm");
+    else if (ev.tipo === "ROCA_EN_BORDE") msg = m.borde == null ? "Roca en la zona de borde" : "Roca en el borde, a " + f(m.borde, 1) + " mm";
+    else if (ev.tipo === "ROCA_FUERA") msg = "Roca fuera de la correa";
     else msg = "Se perdió la señal del teléfono";
     toast(msg, ST[ev.tipo].tone);
     renderEvents(ev.id);
@@ -114,7 +126,7 @@
   });
 
   /* ---------- indicadores ---------- */
-  var muted = false;
+  var muted = false, luzAntes = false;
   function kpi(id, tone, chip, text) {
     $(id).setAttribute("data-tone", tone);
     setText($(id + "Chip"), text);
@@ -130,10 +142,11 @@
     $("camState").setAttribute("data-tone", def.tone);
     setText($("stName"), def.label); setText($("camStateTxt"), def.label);
     var txt = def.text;
-    if (s === "NORMAL") txt = "Avanza a " + f(m.vel, 1) + " cm/s con los bordes dentro de los límites.";
-    else if (s === "DESALINEADA") txt = "Desvío " + sf(m.lat, 1) + " mm y ángulo " + sf(m.ang, 1) + "°. El límite es " + LIM.latMax + " mm y " + LIM.angMax + "°.";
+    if (s === "NORMAL") txt = "Avanza a " + f(m.vel, 1) + " cm/s con la carga centrada y lejos de los bordes.";
     else if (s === "DETENIDA") txt = "Sin desplazamiento entre frames. Velocidad medida: " + f(m.vel, 1) + " cm/s.";
-    else if (s === "OBJETO_DETECTADO") txt = "El sensor midió " + Math.round(m.dist) + " mm. Con la correa vacía mide " + LIM.base + " mm.";
+    else if (s === "CARGA_DESCENTRADA" && m.carga_lat != null) txt = "Centroide de la carga a " + sf(m.carga_lat, 1) + " mm del centro. El límite es " + LIM.cargaMax + " mm.";
+    else if (s === "ROCA_EN_BORDE" && m.borde != null) txt = "Una roca está a " + f(m.borde, 1) + " mm del borde. La zona de borde mide " + LIM.bordeMargen + " mm.";
+    else if (s === "ROCA_FUERA" && m.borde != null) txt = "Una roca quedó " + f(Math.abs(m.borde), 1) + " mm más allá del borde de la correa.";
     setText($("stText"), txt);
     setText($("stSince"), mmss((now - sim.since) / 1000));
 
@@ -162,29 +175,38 @@
     $("kVel").setAttribute("data-tone", vT);
     setText($("kVelChip"), !sig ? "Sin datos" : vT === "stop" ? "Detenida" : "En rango");
     setText($("vVel"), f(m.vel, 1)); $("mVel").style.left = clamp(m.vel / 15 * 100, 0, 100) + "%";
-    // desvío
-    var lT = !sig ? "off" : Math.abs(m.lat) > LIM.latMax ? "warn" : "ok";
-    $("kLat").setAttribute("data-tone", lT);
-    setText($("kLatChip"), !sig ? "Sin datos" : lT === "warn" ? "Fuera del límite" : "En rango");
-    setText($("vLat"), sf(m.lat, 1)); $("mLat").style.left = clamp((m.lat + 16) / 32 * 100, 0, 100) + "%";
-    // ángulo
-    var aT = !sig ? "off" : Math.abs(m.ang) > LIM.angMax ? "warn" : "ok";
-    $("kAng").setAttribute("data-tone", aT);
-    setText($("kAngChip"), !sig ? "Sin datos" : aT === "warn" ? "Fuera del límite" : "En rango");
-    setText($("vAng"), sf(m.ang, 1));
-    $("needle").style.transform = "rotate(" + clamp(m.ang * 18, -90, 90) + "deg)";
-    // distancia
-    var dT = !sig ? "off" : m.dist < LIM.base - LIM.objDrop ? "obj" : "ok";
-    $("kDist").setAttribute("data-tone", dT);
-    setText($("kDistChip"), !sig ? "Sin datos" : dT === "obj" ? "Objeto bajo el sensor" : "Correa vacía");
-    setText($("vDist"), Math.round(m.dist)); $("mDist").style.left = clamp((m.dist - 40) / 100 * 100, 0, 100) + "%";
+    // carga lateral (centroide, ventana de 5 s)
+    var cl = m.carga_lat, cT = !sig ? "off" : cl == null ? "idle" : Math.abs(cl) > LIM.cargaMax ? "warn" : "ok";
+    $("kCarga").setAttribute("data-tone", cT);
+    setText($("kCargaChip"), !sig ? "Sin datos" : cl == null ? "Sin carga" : cT === "warn" ? "Descentrada" : "Centrada");
+    setText($("vCarga"), cl == null ? "--" : sf(cl, 1));
+    $("mCarga").style.left = (cl == null ? 50 : clamp((cl + CMAX) / (2 * CMAX) * 100, 0, 100)) + "%";
+    // rocas en la vista
+    var nT = !sig ? "off" : m.n_rocas === 0 ? "idle" : "ok";
+    $("kRocas").setAttribute("data-tone", nT);
+    setText($("kRocasChip"), !sig ? "Sin datos" : m.n_rocas === 0 ? "Correa vacía" : "Con carga");
+    setText($("vRocas"), String(m.n_rocas));
+    $("mRocas").style.left = clamp(m.n_rocas / 12 * 100, 0, 100) + "%";
+    // margen al borde
+    var bd = m.borde, bT = !sig ? "off" : bd == null ? "idle" : bd < 0 ? "out" : bd < LIM.bordeMargen ? "obj" : "ok";
+    $("kBorde").setAttribute("data-tone", bT);
+    setText($("kBordeChip"), !sig ? "Sin datos" : bd == null ? "Sin rocas" : bT === "out" ? "Roca fuera" : bT === "obj" ? "En zona de borde" : "Lejos del borde");
+    setText($("vBorde"), bd == null ? "--" : f(bd, 1));
+    $("mBorde").style.left = (bd == null ? 100 : clamp((bd - BMIN) / (BMAX - BMIN) * 100, 0, 100)) + "%";
+
+    // aviso de luz insuficiente: franja e insignia, no es un estado
+    var luz = sig && !!sim.luzBaja;
+    $("luzBand").hidden = !luz; $("camLuz").hidden = !luz;
+    if (luz) setText($("luzTxt"), (sim.luzRel != null ? "La correa se ve con " + Math.round(sim.luzRel * 100) + "% del brillo calibrado. " : "") + "Las alarmas de roca quedan en pausa hasta que vuelva la luz.");
+    if (luz && !luzAntes) toast("Luz insuficiente, alarmas de roca en pausa", "warn");
+    luzAntes = luz;
 
     // cámara
     setText($("camFps"), sig ? f(sim.fps, 1) + " fps" : "sin señal");
-    setText($("camLat"), sig ? Math.round(sim.lat) + " ms de latencia" : "");
+    setText($("camLat"), sig ? Math.round(sim.latencia) + " ms de latencia" : "");
 
     // alarma
-    var active = s === "DETENIDA" || s === "DESALINEADA" || s === "SIN_SENAL" || s === "OBJETO_DETECTADO";
+    var active = R.ALERTS.indexOf(s) >= 0;
     var al = $("alarm");
     al.hidden = !active;
     al.classList.toggle("muted", muted);
@@ -196,8 +218,6 @@
     var hp = $("hPhone"); hp.setAttribute("data-tone", sig ? "ok" : "stop");
     setText($("hPhoneChip"), sig ? "En línea" : "Sin conexión");
     setText($("hPhoneTxt"), sig ? "192.168.1.84, " + f(sim.fps, 1) + " fps, 1080x1440" : "192.168.1.84, no responde");
-    var mins = Math.floor((now - sim.lastEventT) / 60000);
-    setText($("hEspTxt"), "192.168.1.86, último evento " + (mins < 1 ? "hace instantes" : "hace " + mins + " min"));
     setText($("hCpu"), "CPU " + Math.round(sim.cpu) + "%"); setText($("hTemp"), Math.round(sim.temp) + " °C");
     $("hPi").setAttribute("data-tone", sim.temp > 60 ? "warn" : "ok");
     setText($("hPiChip"), sim.temp > 60 ? "Caliente" : "En línea");
@@ -211,9 +231,10 @@
   /* ---------- gráfico ---------- */
   var chart = $("chart"), cctx = chart.getContext("2d"), cW = 0, cH = 0, hoverT = null;
   var LANES = [
-    { key: "vel", title: "Velocidad", unit: "cm/s", min: 0, max: 15, ticks: [0, 5, 10, 15], limits: [LIM.velMin], d: 1 },
-    { key: "lat", title: "Desvío lateral", unit: "mm", min: -16, max: 16, ticks: [-16, 0, 16], limits: [LIM.latMax, -LIM.latMax], d: 1, signed: true },
-    { key: "dist", title: "Distancia del sensor", unit: "mm", min: 40, max: 140, ticks: [40, 90, 140], limits: [LIM.base - LIM.objDrop], d: 0, base: LIM.base }
+    { key: "vel", title: "Velocidad", unit: "cm/s", min: 0, max: 15, ticks: [0, 5, 10, 15], limits: function () { return [LIM.velMin]; }, d: 1 },
+    { key: "carga_lat", title: "Carga lateral", unit: "mm", min: -CMAX, max: CMAX, ticks: [-CMAX, 0, CMAX], limits: function () { return [LIM.cargaMax, -LIM.cargaMax]; }, d: 1, signed: true, base: 0 },
+    { key: "n_rocas", title: "Rocas en la vista", unit: "", min: 0, max: 12, ticks: [0, 6, 12], limits: function () { return []; }, d: 0, step: true },
+    { key: "borde", title: "Margen al borde", unit: "mm", min: BMIN, max: BMAX, ticks: [BMIN, 0, 20, BMAX], limits: function () { return [LIM.bordeMargen]; }, d: 1, base: 0 }
   ];
   var WIN = 300000, PR = 40, PT = 4, AX = 24, GAP = 14;
   function sizeChart() {
@@ -228,7 +249,7 @@
   }
   new ResizeObserver(sizeChart).observe(chart.parentNode);
 
-  function toneColor(t) { return { stop: colors["--stop"], warn: colors["--warn"], obj: colors["--obj"], off: colors["--off"], idle: colors["--idle"], ok: colors["--ok"] }[t]; }
+  function toneColor(t) { return { stop: colors["--stop"], warn: colors["--warn"], obj: colors["--obj"], out: colors["--out"], off: colors["--off"], idle: colors["--idle"], ok: colors["--ok"] }[t]; }
   function hexA(col, a) {
     var cvs = hexA.c || (hexA.c = document.createElement("canvas").getContext("2d"));
     cvs.fillStyle = "#000"; cvs.fillStyle = col; var v = cvs.fillStyle;
@@ -267,34 +288,44 @@
       });
       // límites
       ctx.save(); ctx.setLineDash([5, 4]); ctx.lineWidth = 1.4;
-      L.limits.forEach(function (lv) { ctx.strokeStyle = colors["--stop"]; ctx.beginPath(); ctx.moveTo(0, Y(lv) + .5); ctx.lineTo(pw, Y(lv) + .5); ctx.stroke(); });
-      if (L.base) { ctx.strokeStyle = colors["--accent"]; ctx.globalAlpha = .7; ctx.beginPath(); ctx.moveTo(0, Y(L.base) + .5); ctx.lineTo(pw, Y(L.base) + .5); ctx.stroke(); }
+      L.limits().forEach(function (lv) { ctx.strokeStyle = colors["--stop"]; ctx.beginPath(); ctx.moveTo(0, Y(lv) + .5); ctx.lineTo(pw, Y(lv) + .5); ctx.stroke(); });
+      if (L.base !== undefined) { ctx.strokeStyle = colors["--accent"]; ctx.globalAlpha = .7; ctx.beginPath(); ctx.moveTo(0, Y(L.base) + .5); ctx.lineTo(pw, Y(L.base) + .5); ctx.stroke(); }
       ctx.restore();
 
       // título y valor actual
-      var cur = samples.length ? samples[samples.length - 1][L.key] : 0;
+      var cur = samples.length ? samples[samples.length - 1][L.key] : null;
       ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
       ctx.font = "650 12.5px Archivo, system-ui, sans-serif"; ctx.fillStyle = colors["--fg-2"]; ctx.fillText(L.title, 0, top + 14);
       var tw = ctx.measureText(L.title).width;
       ctx.font = "750 14px Archivo, system-ui, sans-serif"; ctx.fillStyle = colors["--fg"];
-      var vs = (L.signed ? sf(cur, L.d) : f(cur, L.d)) + " " + L.unit;
+      var vs = cur == null ? "sin dato" : (L.signed ? sf(cur, L.d) : f(cur, L.d)) + (L.unit ? " " + L.unit : "");
       ctx.fillText(vs, tw + 12, top + 14);
 
-      // línea y área
-      if (i0 < samples.length) {
+      // línea por tramos (un null corta la línea) y área bajo cada tramo
+      var runs = [], run = null;
+      for (var i = i0; i < samples.length; i++) {
+        var v = samples[i][L.key];
+        if (v == null) { run = null; continue; }
+        if (!run) { run = []; runs.push(run); }
+        run.push([X(samples[i].t), Y(v)]);
+      }
+      ctx.lineJoin = "round";
+      runs.forEach(function (rn) {
         ctx.beginPath();
-        var first = true, lx = 0, ly = 0;
-        for (var i = i0; i < samples.length; i++) {
-          var x = X(samples[i].t), y = Y(samples[i][L.key]);
-          if (first) { ctx.moveTo(x, y); first = false; } else ctx.lineTo(x, y);
-          lx = x; ly = y;
+        for (var q = 0; q < rn.length; q++) {
+          if (q === 0) ctx.moveTo(rn[q][0], rn[q][1]);
+          else if (L.step) { ctx.lineTo(rn[q][0], rn[q - 1][1]); ctx.lineTo(rn[q][0], rn[q][1]); }
+          else ctx.lineTo(rn[q][0], rn[q][1]);
         }
-        ctx.lineJoin = "round"; ctx.strokeStyle = colors["--chart-line"]; ctx.lineWidth = 2; ctx.stroke();
-        ctx.lineTo(lx, y0 + inner); ctx.lineTo(X(samples[i0].t), y0 + inner); ctx.closePath();
+        ctx.strokeStyle = colors["--chart-line"]; ctx.lineWidth = 2; ctx.stroke();
+        ctx.lineTo(rn[rn.length - 1][0], y0 + inner); ctx.lineTo(rn[0][0], y0 + inner); ctx.closePath();
         ctx.fillStyle = hexA(colors["--chart-line"], 0.07); ctx.fill();
-        // punto final
-        ctx.fillStyle = colors["--panel"]; ctx.beginPath(); ctx.arc(lx, ly, 5, 0, 7); ctx.fill();
-        ctx.fillStyle = colors["--chart-line"]; ctx.beginPath(); ctx.arc(lx, ly, 3.2, 0, 7); ctx.fill();
+      });
+      var lastRun = runs.length ? runs[runs.length - 1] : null;
+      if (lastRun && cur != null) {
+        var lp = lastRun[lastRun.length - 1];
+        ctx.fillStyle = colors["--panel"]; ctx.beginPath(); ctx.arc(lp[0], lp[1], 5, 0, 7); ctx.fill();
+        ctx.fillStyle = colors["--chart-line"]; ctx.beginPath(); ctx.arc(lp[0], lp[1], 3.2, 0, 7); ctx.fill();
       }
     });
 
@@ -315,6 +346,7 @@
         ctx.strokeStyle = colors["--fg-3"]; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
         ctx.beginPath(); ctx.moveTo(hx + .5, PT); ctx.lineTo(hx + .5, cH - AX); ctx.stroke(); ctx.setLineDash([]);
         LANES.forEach(function (L, li) {
+          if (best[L.key] == null) return;
           var top = PT + li * (laneH + GAP), inner = laneH - 26, y0 = top + 26;
           var y = y0 + inner - (clamp(best[L.key], L.min, L.max) - L.min) / (L.max - L.min) * inner;
           ctx.fillStyle = colors["--panel"]; ctx.beginPath(); ctx.arc(hx, y, 5, 0, 7); ctx.fill();
@@ -329,8 +361,9 @@
     var tip = $("tip"); tip.hidden = false;
     tip.innerHTML = "<div><b>" + hms(s.t) + "</b><small>" + ST[s.state].label + "</small></div>" +
       "<div><span>Velocidad</span><b>" + f(s.vel, 1) + " cm/s</b></div>" +
-      "<div><span>Desvío</span><b>" + sf(s.lat, 1) + " mm</b></div>" +
-      "<div><span>Distancia</span><b>" + Math.round(s.dist) + " mm</b></div>";
+      "<div><span>Carga</span><b>" + (s.carga_lat == null ? "sin dato" : sf(s.carga_lat, 1) + " mm") + "</b></div>" +
+      "<div><span>Rocas</span><b>" + s.n_rocas + "</b></div>" +
+      "<div><span>Borde</span><b>" + (s.borde == null ? "sin dato" : f(s.borde, 1) + " mm") + "</b></div>";
     var left = hx + 14 + 14; if (left + 170 > cW) left = hx - 14 - 170 + 14;
     tip.style.left = Math.max(6, left) + "px"; tip.style.top = "30px";
   }
@@ -349,12 +382,10 @@
     setText($("avDet"), String(S.detenciones));
     setText($("avStop"), mmss(S.detenidoMs / 1000));
     setText($("avMtbf"), S.mtbfMs === null ? "sin detenciones" : mmss(S.mtbfMs / 1000));
-    setText($("avObj"), String(S.objetos));
+    setText($("avCarga"), String(S.alertasCarga));
 
     // contadores por estado en la lista
-    var cnt = { DETENIDA: S.detenciones, DESALINEADA: S.desal, OBJETO_DETECTADO: S.objetos, SIN_SENAL: 0 };
-    sim.segments.forEach(function (sg) { if (sg.state === "SIN_SENAL" && sg.t0 >= from) cnt.SIN_SENAL++; });
-    Object.keys(cnt).forEach(function (k) { setText(mEls[k].querySelector("small"), cnt[k] + (cnt[k] === 1 ? " vez" : " veces")); });
+    R.ALERTS.forEach(function (k) { var c = S.veces[k]; setText(mEls[k].querySelector("small"), c + (c === 1 ? " vez" : " veces")); });
 
     // porcentajes
     var sh = "";
@@ -389,9 +420,10 @@
   var filter = "ALL";
   function renderEvents(freshId) {
     var tb = $("evBody"), html = "", n = 0;
-    var counts = { ALL: 0, DETENIDA: 0, DESALINEADA: 0, OBJETO_DETECTADO: 0, SIN_SENAL: 0 };
-    sim.events.forEach(function (ev) { counts.ALL++; counts[ev.tipo]++; });
-    setText($("cAll"), counts.ALL); setText($("cDET"), counts.DETENIDA); setText($("cDES"), counts.DESALINEADA); setText($("cOBJ"), counts.OBJETO_DETECTADO); setText($("cOFF"), counts.SIN_SENAL);
+    var counts = { ALL: 0 };
+    R.ALERTS.forEach(function (k) { counts[k] = 0; });
+    sim.events.forEach(function (ev) { counts.ALL++; if (counts[ev.tipo] !== undefined) counts[ev.tipo]++; });
+    document.querySelectorAll("#filters .f").forEach(function (b) { setText(b.querySelector("b"), String(counts[b.getAttribute("data-f")] || 0)); });
 
     sim.events.forEach(function (ev) {
       if (filter !== "ALL" && ev.tipo !== filter) return;
@@ -401,8 +433,8 @@
         '<td><canvas class="thumb" width="192" height="112" data-id="' + ev.id + '" aria-label="Imagen del evento"></canvas></td>' +
         '<td class="when"><b>' + hms(ev.t) + '</b><small class="rel" data-t="' + ev.t + '">' + ago(ev.t) + "</small></td>" +
         '<td><span class="pill" data-tone="' + ST[ev.tipo].tone + '"><i></i>' + ST[ev.tipo].label + "</span></td>" +
-        '<td class="detail">' + ev.detalle + "</td>" +
-        '<td class="r mono">' + ev.valor.replace(/\./g, ",") + "</td>" +
+        '<td class="detail">' + esc(ev.detalle) + "</td>" +
+        '<td class="r mono">' + esc(ev.valor.replace(/\./g, ",")) + "</td>" +
         '<td class="r">' + (open ? '<span class="live open" data-t="' + ev.t + '">En curso</span>' : mmss(ev.dur)) + "</td></tr>";
     });
     if (!html) html = '<tr><td colspan="6"><div class="empty">No hay eventos de este tipo en la última hora.</div></td></tr>';
@@ -419,7 +451,7 @@
         for (var k = -112; k < 192; k += 16) { c.beginPath(); c.moveTo(k, 112); c.lineTo(k + 112, 0); c.stroke(); }
         return;
       }
-      R.drawScene(c, 192, 112, { phase: sn.phase, vel: sn.vel, lat: sn.lat, ang: sn.ang, dist: sn.dist, rocks: sn.rocks, state: ev.tipo, signal: true, calib: null }, { ui: false });
+      R.drawScene(c, 192, 112, { phase: sn.phase || 0, vel: sn.vel, carga: sn.carga_lat, borde: sn.borde, n: sn.n_rocas, rocks: sn.rocks || [], state: ev.tipo, signal: true, calib: null }, { ui: false });
     });
     updateStats();
   }
@@ -476,10 +508,11 @@
       setText($(id + "V"), f(parseFloat(el.value), d) + unit);
     });
   }
-  bindSlider("slVel", "vel", 1, " cm/s"); bindSlider("slLat", "lat", 1, " mm"); bindSlider("slAng", "ang", 1, "°");
+  bindSlider("slVel", "vel", 1, " cm/s"); bindSlider("slCarga", "carga_lat", 1, " mm");
+  setText($("simHint"), "Límites del clasificador: detenida bajo " + f(LIM.velMin, 1) + " cm/s, carga descentrada a más de " + LIM.cargaMax + " mm del centro, zona de borde de " + LIM.bordeMargen + " mm. Cada estado se confirma si se mantiene unas décimas o unos segundos.");
   function syncSliders() {
     if (!drawer || drawer.hidden) return;
-    [["slVel", sim.tg.vel, 1, " cm/s"], ["slLat", sim.tg.lat, 1, " mm"], ["slAng", sim.tg.ang, 1, "°"]].forEach(function (a) {
+    [["slVel", sim.tg.vel, 1, " cm/s"], ["slCarga", sim.tg.carga_lat, 1, " mm"]].forEach(function (a) {
       var el = $(a[0]); if (document.activeElement === el) return;
       el.value = a[1]; setText($(a[0] + "V"), f(a[1], a[2]) + a[3]);
     });

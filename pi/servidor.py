@@ -1,7 +1,8 @@
 """Servidor web de RockU (Flask) para la Raspberry Pi.
 
 Sirve el panel (pi/dashboard/), la API JSON, el stream SSE y las exportaciones CSV.
-La fuente de datos puede ser el simulador o la correa real (telefono + ESP32).
+La fuente de datos puede ser el simulador o la correa real (telefono con CorreaCam).
+Se vigila el estado de la carga (rocas sobre la correa) y la velocidad.
 
     python3 servidor.py --fuente sim
     python3 servidor.py --fuente real --telefono http://192.168.1.84:8080 --calibracion calibracion.json
@@ -118,19 +119,10 @@ def crear_app(fuente, registro=None, dir_panel=None):
             return jsonify({"ok": False, "error": msg}), 400
         return jsonify({"ok": True})
 
-    @app.post("/event")
-    def evento_esp():
-        d = request.get_json(silent=True) or request.form.to_dict() or {}
-        try:
-            dist = float(d.get("distancia_mm"))
-        except (TypeError, ValueError):
-            return jsonify({"ok": False, "error": "falta 'distancia_mm'"}), 400
-        eid = fuente.evento_esp(dist, _entero(d.get("n")))
-        return jsonify({"ok": True, "id": eid})
-
     # ---------- exportaciones ----------
     def _csv(generador, nombre):
-        return Response(generador, mimetype="text/csv; charset=utf-8",
+        # content_type completo: mimetype="text/csv; charset=utf-8" duplicaba el charset
+        return Response(generador, content_type="text/csv; charset=utf-8",
                         headers={"Content-Disposition": 'attachment; filename="%s"' % nombre})
 
     @app.get("/export/eventos.csv")

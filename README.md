@@ -12,6 +12,11 @@ Prototipo a escala de un sistema de monitoreo para correas transportadoras de mi
 
 Además mide la velocidad de la correa y avisa si se detiene.
 
+<p align="center">
+  <img src="docs/img/dashboard.png" width="900" alt="Panel web de RockU con la vista de la correa, el estado de la carga y las medidas en tiempo real">
+</p>
+<p align="center"><em>Panel web de RockU en modo simulador.</em></p>
+
 Proyecto del Taller de Innovación (UAI). Esta es la parte técnica del prototipo: visión por computador sobre una correa a escala, con un teléfono Android como cámara y una Raspberry Pi como nodo de análisis. La correa es una correa manual de MDF y foamy blanco, movida con una manivela, sin motor.
 
 ### Cambio de enfoque

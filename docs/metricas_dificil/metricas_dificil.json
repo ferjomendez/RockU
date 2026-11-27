@@ -1,868 +1,1441 @@
 {
+ "condiciones": {
+  "fuente": "simulador.py (datos sinteticos, sin correa real) con degradaciones aplicadas despues del render",
+  "calibracion_con": "cal_normal y cal_detenida LIMPIAS de evaluar_metricas.py (sin recalibrar)",
+  "degradaciones": {
+   "ruido_20": {
+    "sigma": 20
+   },
+   "ruido_35": {
+    "sigma": 35
+   },
+   "parpadeo": {
+    "flicker": 1.5
+   },
+   "desenfoque_3": {
+    "blur": 3.0
+   },
+   "desenfoque_6": {
+    "blur": 6.0
+   },
+   "brillo_alto": {
+    "gain": 1.3
+   },
+   "brillo_bajo": {
+    "gain": 0.55
+   },
+   "brillo_muy_bajo": {
+    "gain": 0.4
+   },
+   "deriva_luz": {
+    "luz": [
+     1.0,
+     0.7
+    ]
+   }
+  },
+  "bases": [
+   "normal",
+   "descentrada",
+   "borde",
+   "fuera",
+   "detenida"
+  ],
+  "exclusion": "primeros 8 frames (24 si parte con la correa detenida: la verdad confirmada tarda 2 s) y +-8 frames de cada cambio de la verdad",
+  "kernel_apertura_mm": 8.0,
+  "geometria": {
+   "ancho_correa_mm": 80.0,
+   "ancho_linea_mm": 6.0,
+   "borde_a_centro_linea_mm": 9.0,
+   "ancho_marca_mm": 6.0,
+   "pasos_marcas_mm": [
+    38.0,
+    62.0,
+    47.0,
+    69.0,
+    41.0,
+    68.0
+   ],
+   "largo_lazo_mm": 1300.0,
+   "mm_por_vuelta": 46.5,
+   "ancho_lateral_mm": 5.5
+  },
+  "mm_px_simulado": 0.13,
+  "criterio_luz_baja": "escenarios con ganancia nominal bajo luz_min_rel (brillo_bajo x0.55 y brillo_muy_bajo x0.40): estado esperado = clase de movimiento (detenida si vel < 1 mm/s, si no normal) Y luz_baja = True; estado correcto sin aviso cuenta como 'otro'. Parpadeo y deriva usan la verdad de la escena. luz_065_fuera: acierto solo con ROCA_FUERA y luz_baja = False",
+  "luz_min_rel": 0.6,
+  "n_adversariales": 45,
+  "n_frontera": 21,
+  "n_frames_generados": 4290,
+  "persistencia_frames": 3,
+  "fps": 10.0
+ },
  "calibracion": {
-  "mm_por_px": 0.5850698285988076,
-  "lateral_ref_mm": 0.005706128897359992,
-  "angulo_ref_deg": -5.095832403821332e-06,
-  "ruido_lateral_mm": 0.16342862877677766,
-  "ruido_angulo_deg": 0.05494708600694807,
-  "umbral_vel_mm_s": 29.928978776698504,
-  "umbral_lateral_mm": 3.0,
-  "umbral_angulo_deg": 1.0,
-  "vel_nominal_mm_s": 99.76326258899502,
-  "fps": 9.999999999999991
+  "version": 2,
+  "geometria": {
+   "ancho_correa_mm": 80.0,
+   "ancho_linea_mm": 6.0,
+   "borde_a_centro_linea_mm": 9.0,
+   "ancho_marca_mm": 6.0,
+   "pasos_marcas_mm": [
+    38.0,
+    62.0,
+    47.0,
+    69.0,
+    41.0,
+    68.0
+   ],
+   "largo_lazo_mm": 1300.0,
+   "mm_por_vuelta": 46.5,
+   "ancho_lateral_mm": 5.5
+  },
+  "mm_por_px": 0.2925176801571795,
+  "umbral_vel_mm_s": 15.0,
+  "persistencia_detenida_s": 2.0,
+  "vel_nominal_mm_s": 99.85540506867797,
+  "fps": 9.999999999999991,
+  "brillo_correa": 224.0,
+  "umbral_oscuro": 0.55,
+  "borde_margen_mm": 6.0,
+  "carga_max_mm": 10.0,
+  "kernel_apertura_mm": 8.0,
+  "brillo_fondo": 228.0,
+  "borde_histeresis_mm": 1.5,
+  "luz_min_rel": 0.6,
+  "razon_correa_fondo": 0.9824561403508771
  },
  "todo": {
-  "exactitud": 0.9424189814814815,
-  "frames": 3456,
-  "macro_f1": 0.9602328118534259,
+  "exactitud": 0.9971297359357061,
+  "frames": 3484,
+  "macro_f1": 0.9992412746585735,
   "clases": {
    "normal": {
-    "precision": 0.9632678910702976,
-    "recall": 0.9530075187969925,
-    "f1": 0.9581102362204725,
-    "soporte": 1596
+    "precision": 1.0,
+    "recall": 0.9924414210128496,
+    "f1": 0.996206373292868,
+    "soporte": 1323,
+    "predichos": 1313
    },
    "detenida": {
     "precision": 1.0,
-    "recall": 0.9788732394366197,
-    "f1": 0.9893238434163701,
-    "soporte": 852
+    "recall": 1.0,
+    "f1": 1.0,
+    "soporte": 328,
+    "predichos": 328
    },
-   "desalineada": {
-    "precision": 0.9751351351351352,
-    "recall": 0.8948412698412699,
-    "f1": 0.933264355923435,
-    "soporte": 1008
+   "carga_descentrada": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "soporte": 541,
+    "predichos": 541
+   },
+   "roca_en_borde": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "soporte": 732,
+    "predichos": 732
+   },
+   "roca_fuera": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "soporte": 560,
+    "predichos": 560
    }
   },
   "confusion": {
    "normal": {
-    "normal": 1521,
+    "normal": 1313,
     "detenida": 0,
-    "desalineada": 23,
-    "otro": 52
+    "carga_descentrada": 0,
+    "roca_en_borde": 0,
+    "roca_fuera": 0,
+    "otro": 10
    },
    "detenida": {
-    "normal": 11,
-    "detenida": 834,
-    "desalineada": 0,
-    "otro": 7
+    "normal": 0,
+    "detenida": 328,
+    "carga_descentrada": 0,
+    "roca_en_borde": 0,
+    "roca_fuera": 0,
+    "otro": 0
    },
-   "desalineada": {
-    "normal": 47,
-    "detenida": 0,
-    "desalineada": 902,
-    "otro": 59
-   }
-  }
- },
- "sin_frontera": {
-  "exactitud": 0.9575657894736842,
-  "frames": 3040,
-  "macro_f1": 0.9760007605875837,
-  "clases": {
-   "normal": {
-    "precision": 0.991833704528582,
-    "recall": 0.962536023054755,
-    "f1": 0.9769652650822669,
-    "soporte": 1388
-   },
-   "detenida": {
-    "precision": 1.0,
-    "recall": 0.9788732394366197,
-    "f1": 0.9893238434163701,
-    "soporte": 852
-   },
-   "desalineada": {
-    "precision": 1.0,
-    "recall": 0.92625,
-    "f1": 0.9617131732641142,
-    "soporte": 800
-   }
-  },
-  "confusion": {
-   "normal": {
-    "normal": 1336,
-    "detenida": 0,
-    "desalineada": 0,
-    "otro": 52
-   },
-   "detenida": {
-    "normal": 11,
-    "detenida": 834,
-    "desalineada": 0,
-    "otro": 7
-   },
-   "desalineada": {
+   "carga_descentrada": {
     "normal": 0,
     "detenida": 0,
-    "desalineada": 741,
-    "otro": 59
+    "carga_descentrada": 541,
+    "roca_en_borde": 0,
+    "roca_fuera": 0,
+    "otro": 0
+   },
+   "roca_en_borde": {
+    "normal": 0,
+    "detenida": 0,
+    "carga_descentrada": 0,
+    "roca_en_borde": 732,
+    "roca_fuera": 0,
+    "otro": 0
+   },
+   "roca_fuera": {
+    "normal": 0,
+    "detenida": 0,
+    "carga_descentrada": 0,
+    "roca_en_borde": 0,
+    "roca_fuera": 560,
+    "otro": 0
    }
   }
  },
- "moderado": {
+ "adversarial": {
   "exactitud": 1.0,
-  "frames": 1936,
+  "frames": 2414,
   "macro_f1": 1.0,
   "clases": {
    "normal": {
     "precision": 1.0,
     "recall": 1.0,
     "f1": 1.0,
-    "soporte": 824
+    "soporte": 840,
+    "predichos": 840
    },
    "detenida": {
     "precision": 1.0,
     "recall": 1.0,
     "f1": 1.0,
-    "soporte": 452
+    "soporte": 328,
+    "predichos": 328
    },
-   "desalineada": {
+   "carga_descentrada": {
     "precision": 1.0,
     "recall": 1.0,
     "f1": 1.0,
-    "soporte": 660
+    "soporte": 474,
+    "predichos": 474
+   },
+   "roca_en_borde": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "soporte": 368,
+    "predichos": 368
+   },
+   "roca_fuera": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "soporte": 404,
+    "predichos": 404
    }
   },
   "confusion": {
    "normal": {
-    "normal": 824,
+    "normal": 840,
     "detenida": 0,
-    "desalineada": 0,
+    "carga_descentrada": 0,
+    "roca_en_borde": 0,
+    "roca_fuera": 0,
     "otro": 0
    },
    "detenida": {
     "normal": 0,
-    "detenida": 452,
-    "desalineada": 0,
+    "detenida": 328,
+    "carga_descentrada": 0,
+    "roca_en_borde": 0,
+    "roca_fuera": 0,
     "otro": 0
    },
-   "desalineada": {
+   "carga_descentrada": {
     "normal": 0,
     "detenida": 0,
-    "desalineada": 660,
+    "carga_descentrada": 474,
+    "roca_en_borde": 0,
+    "roca_fuera": 0,
+    "otro": 0
+   },
+   "roca_en_borde": {
+    "normal": 0,
+    "detenida": 0,
+    "carga_descentrada": 0,
+    "roca_en_borde": 368,
+    "roca_fuera": 0,
+    "otro": 0
+   },
+   "roca_fuera": {
+    "normal": 0,
+    "detenida": 0,
+    "carga_descentrada": 0,
+    "roca_en_borde": 0,
+    "roca_fuera": 404,
     "otro": 0
    }
   }
  },
- "extremo": {
-  "exactitud": 0.8690789473684211,
-  "frames": 1520,
-  "macro_f1": 0.8931475845702526,
+ "frontera": {
+  "exactitud": 0.9906542056074766,
+  "frames": 1070,
+  "macro_f1": 0.9973849372384938,
   "clases": {
    "normal": {
-    "precision": 0.9231788079470199,
-    "recall": 0.9028497409326425,
-    "f1": 0.9129011132940407,
-    "soporte": 772
+    "precision": 1.0,
+    "recall": 0.979296066252588,
+    "f1": 0.9895397489539749,
+    "soporte": 483,
+    "predichos": 473
    },
    "detenida": {
-    "precision": 1.0,
-    "recall": 0.955,
-    "f1": 0.9769820971867007,
-    "soporte": 400
+    "precision": null,
+    "recall": null,
+    "f1": null,
+    "soporte": 0,
+    "predichos": 0
    },
-   "desalineada": {
-    "precision": 0.9132075471698113,
-    "recall": 0.6954022988505747,
-    "f1": 0.7895595432300162,
-    "soporte": 348
+   "carga_descentrada": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "soporte": 67,
+    "predichos": 67
+   },
+   "roca_en_borde": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "soporte": 364,
+    "predichos": 364
+   },
+   "roca_fuera": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "soporte": 156,
+    "predichos": 156
    }
   },
   "confusion": {
    "normal": {
-    "normal": 697,
+    "normal": 473,
     "detenida": 0,
-    "desalineada": 23,
-    "otro": 52
+    "carga_descentrada": 0,
+    "roca_en_borde": 0,
+    "roca_fuera": 0,
+    "otro": 10
    },
    "detenida": {
-    "normal": 11,
-    "detenida": 382,
-    "desalineada": 0,
-    "otro": 7
-   },
-   "desalineada": {
-    "normal": 47,
+    "normal": 0,
     "detenida": 0,
-    "desalineada": 242,
-    "otro": 59
+    "carga_descentrada": 0,
+    "roca_en_borde": 0,
+    "roca_fuera": 0,
+    "otro": 0
+   },
+   "carga_descentrada": {
+    "normal": 0,
+    "detenida": 0,
+    "carga_descentrada": 67,
+    "roca_en_borde": 0,
+    "roca_fuera": 0,
+    "otro": 0
+   },
+   "roca_en_borde": {
+    "normal": 0,
+    "detenida": 0,
+    "carga_descentrada": 0,
+    "roca_en_borde": 364,
+    "roca_fuera": 0,
+    "otro": 0
+   },
+   "roca_fuera": {
+    "normal": 0,
+    "detenida": 0,
+    "carga_descentrada": 0,
+    "roca_en_borde": 0,
+    "roca_fuera": 156,
+    "otro": 0
    }
+  }
+ },
+ "exactitud_por_degradacion": {
+  "ruido_20": {
+   "media": 1.0,
+   "minimo": 1.0,
+   "n": 5
+  },
+  "ruido_35": {
+   "media": 1.0,
+   "minimo": 1.0,
+   "n": 5
+  },
+  "parpadeo": {
+   "media": 1.0,
+   "minimo": 1.0,
+   "n": 5
+  },
+  "desenfoque_3": {
+   "media": 1.0,
+   "minimo": 1.0,
+   "n": 5
+  },
+  "desenfoque_6": {
+   "media": 1.0,
+   "minimo": 1.0,
+   "n": 5
+  },
+  "brillo_alto": {
+   "media": 1.0,
+   "minimo": 1.0,
+   "n": 5
+  },
+  "brillo_bajo": {
+   "media": 1.0,
+   "minimo": 1.0,
+   "n": 5
+  },
+  "brillo_muy_bajo": {
+   "media": 1.0,
+   "minimo": 1.0,
+   "n": 5
+  },
+  "deriva_luz": {
+   "media": 1.0,
+   "minimo": 1.0,
+   "n": 5
+  }
+ },
+ "exactitud_por_base": {
+  "normal": {
+   "media": 1.0,
+   "minimo": 1.0,
+   "n": 9
+  },
+  "descentrada": {
+   "media": 1.0,
+   "minimo": 1.0,
+   "n": 9
+  },
+  "borde": {
+   "media": 1.0,
+   "minimo": 1.0,
+   "n": 9
+  },
+  "fuera": {
+   "media": 1.0,
+   "minimo": 1.0,
+   "n": 9
+  },
+  "detenida": {
+   "media": 1.0,
+   "minimo": 1.0,
+   "n": 9
   }
  },
  "exactitud_por_grupo": {
-  "normal": {
-   "media": 0.9565217391304348,
-   "minimo": 0.0
-  },
-  "detenida": {
-   "media": 0.9769230769230769,
-   "minimo": 0.7884615384615384
-  },
-  "desalineada": {
-   "media": 0.9189560439560439,
-   "minimo": 0.0
-  },
-  "frontera": {
-   "media": 0.8317307692307692,
-   "minimo": 0.4807692307692307
-  },
-  "transicion": {
+  "ruido_20": {
    "media": 1.0,
-   "minimo": 1.0
+   "minimo": 1.0,
+   "n": 5
+  },
+  "ruido_35": {
+   "media": 1.0,
+   "minimo": 1.0,
+   "n": 5
+  },
+  "parpadeo": {
+   "media": 1.0,
+   "minimo": 1.0,
+   "n": 5
+  },
+  "desenfoque_3": {
+   "media": 1.0,
+   "minimo": 1.0,
+   "n": 5
+  },
+  "desenfoque_6": {
+   "media": 1.0,
+   "minimo": 1.0,
+   "n": 5
+  },
+  "brillo_alto": {
+   "media": 1.0,
+   "minimo": 1.0,
+   "n": 5
+  },
+  "brillo_bajo": {
+   "media": 1.0,
+   "minimo": 1.0,
+   "n": 5
+  },
+  "brillo_muy_bajo": {
+   "media": 1.0,
+   "minimo": 1.0,
+   "n": 5
+  },
+  "deriva_luz": {
+   "media": 1.0,
+   "minimo": 1.0,
+   "n": 5
+  },
+  "margen_6mm": {
+   "media": 1.0,
+   "minimo": 1.0,
+   "n": 4
+  },
+  "carga_10mm": {
+   "media": 1.0,
+   "minimo": 1.0,
+   "n": 4
+  },
+  "roca_12_14mm": {
+   "media": 1.0,
+   "minimo": 1.0,
+   "n": 5
+  },
+  "rocas_pegadas": {
+   "media": 1.0,
+   "minimo": 1.0,
+   "n": 2
+  },
+  "cruza_linea": {
+   "media": 1.0,
+   "minimo": 1.0,
+   "n": 2
+  },
+  "sin_lineas": {
+   "media": 0.9358974358974358,
+   "minimo": 0.8076923076923077,
+   "n": 3
+  },
+  "luz_065": {
+   "media": 1.0,
+   "minimo": 1.0,
+   "n": 1
   }
  },
  "error_velocidad_pct": {
-  "sesgo": 1.307654920233915,
-  "mae": 3.592119000118784,
-  "p95_abs": 15.167019334292977
+  "n": 2086,
+  "sesgo": 0.07537800796954121,
+  "mae": 0.46841018560394354,
+  "p95_abs": 1.8977885580433167,
+  "max_abs": 4.147779750855705
  },
- "error_lateral_mm": {
-  "sesgo": 0.0017030493739491328,
-  "mae": 0.3242719985236292,
-  "p95_abs": 1.4966265110769175
+ "error_carga_lat_mm": {
+  "n": 2414,
+  "sesgo": -0.12868911526711105,
+  "mae": 0.2884994736639637,
+  "p95_abs": 0.8473450892920028,
+  "max_abs": 2.338824768306602
  },
- "error_angulo_deg": {
-  "sesgo": -0.0009115776400753521,
-  "mae": 0.07741788048057267,
-  "p95_abs": 0.35630776793065694
+ "error_borde_escenas_mm": {
+  "n": 1105,
+  "sesgo": 0.15297998067588275,
+  "mae": 0.6207693599511055,
+  "p95_abs": 1.9316166839599584,
+  "max_abs": 6.454929962158204
  },
- "latencia_s": {
-  "normal->detenida": {
-   "valores": [
-    0.6,
-    0.6,
-    0.7,
-    0.7
-   ],
-   "sin_confirmar": 0,
-   "media": 0.6499999999999999
+ "luz": {
+  "roca_fuera_falsos": {
+   "adversarial": 0,
+   "frontera": 0
   },
-  "detenida->normal": {
-   "valores": [
-    0.4,
-    0.4,
-    0.4,
-    0.3
-   ],
-   "sin_confirmar": 0,
-   "media": 0.37500000000000006
+  "tasa_aviso_luz_baja": 1.0,
+  "frames_luz_baja_esperada": 500,
+  "frames_con_aviso": 500,
+  "alarmas_reales_en_luz_baja": 332,
+  "alarmas_suprimidas": 332,
+  "suprimidas_por_clase": {
+   "carga_descentrada": 124,
+   "roca_en_borde": 104,
+   "roca_fuera": 104
   },
-  "normal->desalineada": {
-   "valores": [
-    0.2,
-    0.2,
-    0.7,
-    0.2
-   ],
-   "sin_confirmar": 0,
-   "media": 0.325
-  },
-  "desalineada->normal": {
-   "valores": [
-    0.2,
-    0.2,
-    0.2,
-    0.2
-   ],
-   "sin_confirmar": 0,
-   "media": 0.2
+  "nota_suprimidas": "por diseno: con luz_baja el Clasificador no emite alarmas de roca",
+  "avisos_luz_baja_falsos": 0,
+  "frames_luz_normal": 2984,
+  "avisos_falsos_por_escenario": {},
+  "acierto_luz_baja": {
+   "frames": 500,
+   "con_aviso_correcto": 1.0,
+   "exigiendo_roca": 0.336,
+   "frames_alarma": 332,
+   "con_aviso_correcto_solo_alarmas": 1.0,
+   "exigiendo_roca_solo_alarmas": 0.0
   }
  },
+ "fallas": [
+  {
+   "escenario": "sin_lineas_3s",
+   "nivel": "frontera",
+   "grupo": "sin_lineas",
+   "validos": 52,
+   "exactitud": 0.8077,
+   "verdad": "normal",
+   "frames_sin_lineas": 10,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 1.0,
+   "errores": {
+    "normal->otro": 10
+   }
+  }
+ ],
  "escenarios": [
   {
-   "escenario": "n_ruido",
-   "grupo": "normal",
-   "nivel": "moderado",
+   "escenario": "ruido_20__normal",
+   "nivel": "adversarial",
+   "grupo": "ruido_20",
    "validos": 52,
    "exactitud": 1.0,
+   "verdad": "normal",
    "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 0.982,
    "errores": {}
   },
   {
-   "escenario": "n_contraste",
-   "grupo": "normal",
-   "nivel": "moderado",
+   "escenario": "ruido_20__descentrada",
+   "nivel": "adversarial",
+   "grupo": "ruido_20",
+   "validos": 62,
+   "exactitud": 1.0,
+   "verdad": "carga_descentrada",
+   "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 0.974,
+   "errores": {}
+  },
+  {
+   "escenario": "ruido_20__borde",
+   "nivel": "adversarial",
+   "grupo": "ruido_20",
    "validos": 52,
    "exactitud": 1.0,
+   "verdad": "roca_en_borde",
    "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 1.0,
    "errores": {}
   },
   {
-   "escenario": "n_flicker_deriva",
-   "grupo": "normal",
-   "nivel": "moderado",
+   "escenario": "ruido_20__fuera",
+   "nivel": "adversarial",
+   "grupo": "ruido_20",
    "validos": 52,
    "exactitud": 1.0,
+   "verdad": "roca_fuera",
    "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 0.978,
    "errores": {}
   },
   {
-   "escenario": "n_defoco_jpeg",
-   "grupo": "normal",
-   "nivel": "moderado",
+   "escenario": "ruido_20__detenida",
+   "nivel": "adversarial",
+   "grupo": "ruido_20",
+   "validos": 32,
+   "exactitud": 1.0,
+   "verdad": "detenida",
+   "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 0.974,
+   "errores": {}
+  },
+  {
+   "escenario": "ruido_35__normal",
+   "nivel": "adversarial",
+   "grupo": "ruido_35",
    "validos": 52,
    "exactitud": 1.0,
+   "verdad": "normal",
    "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 0.991,
    "errores": {}
   },
   {
-   "escenario": "n_vibracion",
-   "grupo": "normal",
-   "nivel": "moderado",
+   "escenario": "ruido_35__descentrada",
+   "nivel": "adversarial",
+   "grupo": "ruido_35",
+   "validos": 62,
+   "exactitud": 1.0,
+   "verdad": "carga_descentrada",
+   "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 0.978,
+   "errores": {}
+  },
+  {
+   "escenario": "ruido_35__borde",
+   "nivel": "adversarial",
+   "grupo": "ruido_35",
    "validos": 52,
    "exactitud": 1.0,
+   "verdad": "roca_en_borde",
    "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 0.969,
    "errores": {}
   },
   {
-   "escenario": "n_vel_fluctuante",
-   "grupo": "normal",
-   "nivel": "moderado",
+   "escenario": "ruido_35__fuera",
+   "nivel": "adversarial",
+   "grupo": "ruido_35",
    "validos": 52,
    "exactitud": 1.0,
+   "verdad": "roca_fuera",
    "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 0.991,
    "errores": {}
   },
   {
-   "escenario": "n_vel_alta_blur",
-   "grupo": "normal",
-   "nivel": "moderado",
+   "escenario": "ruido_35__detenida",
+   "nivel": "adversarial",
+   "grupo": "ruido_35",
+   "validos": 32,
+   "exactitud": 1.0,
+   "verdad": "detenida",
+   "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 0.978,
+   "errores": {}
+  },
+  {
+   "escenario": "parpadeo__normal",
+   "nivel": "adversarial",
+   "grupo": "parpadeo",
    "validos": 52,
    "exactitud": 1.0,
+   "verdad": "normal",
    "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 1.103,
    "errores": {}
   },
   {
-   "escenario": "n_lento_ruido",
-   "grupo": "normal",
-   "nivel": "moderado",
+   "escenario": "parpadeo__descentrada",
+   "nivel": "adversarial",
+   "grupo": "parpadeo",
+   "validos": 62,
+   "exactitud": 1.0,
+   "verdad": "carga_descentrada",
+   "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 1.053,
+   "errores": {}
+  },
+  {
+   "escenario": "parpadeo__borde",
+   "nivel": "adversarial",
+   "grupo": "parpadeo",
    "validos": 52,
    "exactitud": 1.0,
+   "verdad": "roca_en_borde",
    "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 1.07,
    "errores": {}
   },
   {
-   "escenario": "n_escala_108",
-   "grupo": "normal",
-   "nivel": "moderado",
+   "escenario": "parpadeo__fuera",
+   "nivel": "adversarial",
+   "grupo": "parpadeo",
    "validos": 52,
    "exactitud": 1.0,
+   "verdad": "roca_fuera",
    "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 1.035,
    "errores": {}
   },
   {
-   "escenario": "n_glare_fijo",
-   "grupo": "normal",
-   "nivel": "moderado",
+   "escenario": "parpadeo__detenida",
+   "nivel": "adversarial",
+   "grupo": "parpadeo",
+   "validos": 32,
+   "exactitud": 1.0,
+   "verdad": "detenida",
+   "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 1.037,
+   "errores": {}
+  },
+  {
+   "escenario": "desenfoque_3__normal",
+   "nivel": "adversarial",
+   "grupo": "desenfoque_3",
    "validos": 52,
    "exactitud": 1.0,
+   "verdad": "normal",
    "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 0.978,
    "errores": {}
   },
   {
-   "escenario": "n_glare_lento",
-   "grupo": "normal",
-   "nivel": "moderado",
+   "escenario": "desenfoque_3__descentrada",
+   "nivel": "adversarial",
+   "grupo": "desenfoque_3",
+   "validos": 62,
+   "exactitud": 1.0,
+   "verdad": "carga_descentrada",
+   "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 0.974,
+   "errores": {}
+  },
+  {
+   "escenario": "desenfoque_3__borde",
+   "nivel": "adversarial",
+   "grupo": "desenfoque_3",
+   "validos": 34,
+   "exactitud": 1.0,
+   "verdad": "roca_en_borde",
+   "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 1.0,
+   "errores": {}
+  },
+  {
+   "escenario": "desenfoque_3__fuera",
+   "nivel": "adversarial",
+   "grupo": "desenfoque_3",
    "validos": 52,
    "exactitud": 1.0,
+   "verdad": "roca_fuera",
    "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 0.978,
    "errores": {}
   },
   {
-   "escenario": "n_todo_junto",
-   "grupo": "normal",
-   "nivel": "moderado",
+   "escenario": "desenfoque_3__detenida",
+   "nivel": "adversarial",
+   "grupo": "desenfoque_3",
+   "validos": 32,
+   "exactitud": 1.0,
+   "verdad": "detenida",
+   "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 0.974,
+   "errores": {}
+  },
+  {
+   "escenario": "desenfoque_6__normal",
+   "nivel": "adversarial",
+   "grupo": "desenfoque_6",
    "validos": 52,
    "exactitud": 1.0,
+   "verdad": "normal",
    "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 1.0,
    "errores": {}
   },
   {
-   "escenario": "d_ruido",
-   "grupo": "detenida",
-   "nivel": "moderado",
+   "escenario": "desenfoque_6__descentrada",
+   "nivel": "adversarial",
+   "grupo": "desenfoque_6",
+   "validos": 62,
+   "exactitud": 1.0,
+   "verdad": "carga_descentrada",
+   "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 0.982,
+   "errores": {}
+  },
+  {
+   "escenario": "desenfoque_6__borde",
+   "nivel": "adversarial",
+   "grupo": "desenfoque_6",
+   "validos": 34,
+   "exactitud": 1.0,
+   "verdad": "roca_en_borde",
+   "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 0.974,
+   "errores": {}
+  },
+  {
+   "escenario": "desenfoque_6__fuera",
+   "nivel": "adversarial",
+   "grupo": "desenfoque_6",
    "validos": 52,
    "exactitud": 1.0,
+   "verdad": "roca_fuera",
    "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 1.0,
    "errores": {}
   },
   {
-   "escenario": "d_contraste",
-   "grupo": "detenida",
-   "nivel": "moderado",
+   "escenario": "desenfoque_6__detenida",
+   "nivel": "adversarial",
+   "grupo": "desenfoque_6",
+   "validos": 32,
+   "exactitud": 1.0,
+   "verdad": "detenida",
+   "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 0.978,
+   "errores": {}
+  },
+  {
+   "escenario": "brillo_alto__normal",
+   "nivel": "adversarial",
+   "grupo": "brillo_alto",
    "validos": 52,
    "exactitud": 1.0,
+   "verdad": "normal",
    "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 1.118,
    "errores": {}
   },
   {
-   "escenario": "d_flicker_deriva",
-   "grupo": "detenida",
-   "nivel": "moderado",
+   "escenario": "brillo_alto__descentrada",
+   "nivel": "adversarial",
+   "grupo": "brillo_alto",
+   "validos": 62,
+   "exactitud": 1.0,
+   "verdad": "carga_descentrada",
+   "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 1.118,
+   "errores": {}
+  },
+  {
+   "escenario": "brillo_alto__borde",
+   "nivel": "adversarial",
+   "grupo": "brillo_alto",
    "validos": 52,
    "exactitud": 1.0,
+   "verdad": "roca_en_borde",
    "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 1.118,
    "errores": {}
   },
   {
-   "escenario": "d_vibracion",
-   "grupo": "detenida",
-   "nivel": "moderado",
+   "escenario": "brillo_alto__fuera",
+   "nivel": "adversarial",
+   "grupo": "brillo_alto",
    "validos": 52,
    "exactitud": 1.0,
+   "verdad": "roca_fuera",
    "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 1.118,
    "errores": {}
   },
   {
-   "escenario": "d_escala_108",
-   "grupo": "detenida",
-   "nivel": "moderado",
+   "escenario": "brillo_alto__detenida",
+   "nivel": "adversarial",
+   "grupo": "brillo_alto",
+   "validos": 32,
+   "exactitud": 1.0,
+   "verdad": "detenida",
+   "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 1.118,
+   "errores": {}
+  },
+  {
+   "escenario": "brillo_bajo__normal",
+   "nivel": "adversarial",
+   "grupo": "brillo_bajo",
    "validos": 52,
    "exactitud": 1.0,
+   "verdad": "normal",
    "frames_sin_lineas": 0,
+   "frames_luz_baja": 52,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 0.539,
    "errores": {}
   },
   {
-   "escenario": "d_defoco_jpeg",
-   "grupo": "detenida",
-   "nivel": "moderado",
+   "escenario": "brillo_bajo__descentrada",
+   "nivel": "adversarial",
+   "grupo": "brillo_bajo",
+   "validos": 62,
+   "exactitud": 1.0,
+   "verdad": "normal",
+   "frames_sin_lineas": 0,
+   "frames_luz_baja": 62,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 0.535,
+   "errores": {}
+  },
+  {
+   "escenario": "brillo_bajo__borde",
+   "nivel": "adversarial",
+   "grupo": "brillo_bajo",
    "validos": 52,
    "exactitud": 1.0,
+   "verdad": "normal",
    "frames_sin_lineas": 0,
+   "frames_luz_baja": 52,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 0.548,
    "errores": {}
   },
   {
-   "escenario": "d_glare_fijo",
-   "grupo": "detenida",
-   "nivel": "moderado",
+   "escenario": "brillo_bajo__fuera",
+   "nivel": "adversarial",
+   "grupo": "brillo_bajo",
    "validos": 52,
    "exactitud": 1.0,
+   "verdad": "normal",
    "frames_sin_lineas": 0,
+   "frames_luz_baja": 52,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 0.539,
    "errores": {}
   },
   {
-   "escenario": "d_todo_junto",
-   "grupo": "detenida",
-   "nivel": "moderado",
+   "escenario": "brillo_bajo__detenida",
+   "nivel": "adversarial",
+   "grupo": "brillo_bajo",
+   "validos": 32,
+   "exactitud": 1.0,
+   "verdad": "detenida",
+   "frames_sin_lineas": 0,
+   "frames_luz_baja": 32,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 0.535,
+   "errores": {}
+  },
+  {
+   "escenario": "brillo_muy_bajo__normal",
+   "nivel": "adversarial",
+   "grupo": "brillo_muy_bajo",
    "validos": 52,
    "exactitud": 1.0,
+   "verdad": "normal",
    "frames_sin_lineas": 0,
+   "frames_luz_baja": 52,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 0.399,
    "errores": {}
   },
   {
-   "escenario": "a_ruido_lat",
-   "grupo": "desalineada",
-   "nivel": "moderado",
+   "escenario": "brillo_muy_bajo__descentrada",
+   "nivel": "adversarial",
+   "grupo": "brillo_muy_bajo",
+   "validos": 62,
+   "exactitud": 1.0,
+   "verdad": "normal",
+   "frames_sin_lineas": 0,
+   "frames_luz_baja": 62,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 0.39,
+   "errores": {}
+  },
+  {
+   "escenario": "brillo_muy_bajo__borde",
+   "nivel": "adversarial",
+   "grupo": "brillo_muy_bajo",
    "validos": 52,
    "exactitud": 1.0,
+   "verdad": "normal",
    "frames_sin_lineas": 0,
+   "frames_luz_baja": 52,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 0.386,
    "errores": {}
   },
   {
-   "escenario": "a_contraste_lat",
-   "grupo": "desalineada",
-   "nivel": "moderado",
+   "escenario": "brillo_muy_bajo__fuera",
+   "nivel": "adversarial",
+   "grupo": "brillo_muy_bajo",
    "validos": 52,
    "exactitud": 1.0,
+   "verdad": "normal",
    "frames_sin_lineas": 0,
+   "frames_luz_baja": 52,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 0.399,
    "errores": {}
   },
   {
-   "escenario": "a_vibracion_lat",
-   "grupo": "desalineada",
-   "nivel": "moderado",
+   "escenario": "brillo_muy_bajo__detenida",
+   "nivel": "adversarial",
+   "grupo": "brillo_muy_bajo",
+   "validos": 32,
+   "exactitud": 1.0,
+   "verdad": "detenida",
+   "frames_sin_lineas": 0,
+   "frames_luz_baja": 32,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 0.39,
+   "errores": {}
+  },
+  {
+   "escenario": "deriva_luz__normal",
+   "nivel": "adversarial",
+   "grupo": "deriva_luz",
+   "validos": 92,
+   "exactitud": 1.0,
+   "verdad": "normal",
+   "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 0.816,
+   "errores": {}
+  },
+  {
+   "escenario": "deriva_luz__descentrada",
+   "nivel": "adversarial",
+   "grupo": "deriva_luz",
+   "validos": 102,
+   "exactitud": 1.0,
+   "verdad": "carga_descentrada",
+   "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 0.84,
+   "errores": {}
+  },
+  {
+   "escenario": "deriva_luz__borde",
+   "nivel": "adversarial",
+   "grupo": "deriva_luz",
+   "validos": 92,
+   "exactitud": 1.0,
+   "verdad": "roca_en_borde",
+   "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 0.822,
+   "errores": {}
+  },
+  {
+   "escenario": "deriva_luz__fuera",
+   "nivel": "adversarial",
+   "grupo": "deriva_luz",
+   "validos": 92,
+   "exactitud": 1.0,
+   "verdad": "roca_fuera",
+   "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 0.816,
+   "errores": {}
+  },
+  {
+   "escenario": "deriva_luz__detenida",
+   "nivel": "adversarial",
+   "grupo": "deriva_luz",
+   "validos": 72,
+   "exactitud": 1.0,
+   "verdad": "detenida",
+   "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 0.809,
+   "errores": {}
+  },
+  {
+   "escenario": "margen_4_5_der",
+   "nivel": "frontera",
+   "grupo": "margen_6mm",
    "validos": 52,
    "exactitud": 1.0,
+   "verdad": "roca_en_borde",
    "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 1.0,
    "errores": {}
   },
   {
-   "escenario": "a_escala_092",
-   "grupo": "desalineada",
-   "nivel": "moderado",
+   "escenario": "margen_5_5_izq",
+   "nivel": "frontera",
+   "grupo": "margen_6mm",
    "validos": 52,
    "exactitud": 1.0,
+   "verdad": "roca_en_borde",
    "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 0.982,
    "errores": {}
   },
   {
-   "escenario": "a_ruido_ang",
-   "grupo": "desalineada",
-   "nivel": "moderado",
+   "escenario": "margen_6_5_der",
+   "nivel": "frontera",
+   "grupo": "margen_6mm",
+   "validos": 26,
+   "exactitud": 1.0,
+   "verdad": "normal",
+   "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 0.974,
+   "errores": {}
+  },
+  {
+   "escenario": "margen_7_5_izq",
+   "nivel": "frontera",
+   "grupo": "margen_6mm",
    "validos": 52,
    "exactitud": 1.0,
+   "verdad": "normal",
    "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 1.0,
    "errores": {}
   },
   {
-   "escenario": "a_vibracion_ang",
-   "grupo": "desalineada",
-   "nivel": "moderado",
+   "escenario": "carga_8_5_der",
+   "nivel": "frontera",
+   "grupo": "carga_10mm",
+   "validos": 46,
+   "exactitud": 1.0,
+   "verdad": "normal",
+   "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 1.0,
+   "errores": {}
+  },
+  {
+   "escenario": "carga_9_5_izq",
+   "nivel": "frontera",
+   "grupo": "carga_10mm",
+   "validos": 62,
+   "exactitud": 1.0,
+   "verdad": "normal",
+   "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 0.982,
+   "errores": {}
+  },
+  {
+   "escenario": "carga_10_5_der",
+   "nivel": "frontera",
+   "grupo": "carga_10mm",
+   "validos": 42,
+   "exactitud": 1.0,
+   "verdad": "normal",
+   "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 0.974,
+   "errores": {}
+  },
+  {
+   "escenario": "carga_11_5_izq",
+   "nivel": "frontera",
+   "grupo": "carga_10mm",
+   "validos": 62,
+   "exactitud": 1.0,
+   "verdad": "carga_descentrada",
+   "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 1.0,
+   "errores": {}
+  },
+  {
+   "escenario": "chica_borde_12mm",
+   "nivel": "frontera",
+   "grupo": "roca_12_14mm",
    "validos": 52,
    "exactitud": 1.0,
+   "verdad": "roca_en_borde",
    "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 1.0,
    "errores": {}
   },
   {
-   "escenario": "a_flicker_lat",
-   "grupo": "desalineada",
-   "nivel": "moderado",
+   "escenario": "chica_borde_13mm",
+   "nivel": "frontera",
+   "grupo": "roca_12_14mm",
    "validos": 52,
    "exactitud": 1.0,
+   "verdad": "roca_en_borde",
    "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 0.982,
    "errores": {}
   },
   {
-   "escenario": "a_defoco_ang",
-   "grupo": "desalineada",
-   "nivel": "moderado",
+   "escenario": "chica_borde_14mm",
+   "nivel": "frontera",
+   "grupo": "roca_12_14mm",
    "validos": 52,
    "exactitud": 1.0,
+   "verdad": "roca_en_borde",
    "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 0.974,
    "errores": {}
   },
   {
-   "escenario": "a_glare_lat",
-   "grupo": "desalineada",
-   "nivel": "moderado",
+   "escenario": "chica_fuera_12mm",
+   "nivel": "frontera",
+   "grupo": "roca_12_14mm",
    "validos": 52,
    "exactitud": 1.0,
+   "verdad": "roca_fuera",
    "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 0.982,
    "errores": {}
   },
   {
-   "escenario": "a_todo_junto",
-   "grupo": "desalineada",
-   "nivel": "moderado",
+   "escenario": "chica_fuera_14mm",
+   "nivel": "frontera",
+   "grupo": "roca_12_14mm",
    "validos": 52,
    "exactitud": 1.0,
+   "verdad": "roca_fuera",
    "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 0.974,
    "errores": {}
   },
   {
-   "escenario": "f_lat_2.5",
-   "grupo": "frontera",
-   "nivel": "moderado",
+   "escenario": "pegadas_centro",
+   "nivel": "frontera",
+   "grupo": "rocas_pegadas",
    "validos": 52,
    "exactitud": 1.0,
+   "verdad": "normal",
    "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 1.0,
    "errores": {}
   },
   {
-   "escenario": "f_lat_3.5",
-   "grupo": "frontera",
-   "nivel": "moderado",
+   "escenario": "pegadas_borde",
+   "nivel": "frontera",
+   "grupo": "rocas_pegadas",
    "validos": 52,
    "exactitud": 1.0,
+   "verdad": "roca_en_borde",
    "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 0.982,
    "errores": {}
   },
   {
-   "escenario": "f_ang_0.8",
-   "grupo": "frontera",
-   "nivel": "moderado",
+   "escenario": "cruza_linea_centro",
+   "nivel": "frontera",
+   "grupo": "cruza_linea",
    "validos": 52,
    "exactitud": 1.0,
+   "verdad": "roca_en_borde",
    "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 0.974,
    "errores": {}
   },
   {
-   "escenario": "f_ang_1.2",
-   "grupo": "frontera",
-   "nivel": "moderado",
+   "escenario": "cruza_linea_interior",
+   "nivel": "frontera",
+   "grupo": "cruza_linea",
    "validos": 52,
    "exactitud": 1.0,
+   "verdad": "normal",
    "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 1.0,
    "errores": {}
   },
   {
-   "escenario": "t_a",
-   "grupo": "transicion",
-   "nivel": "moderado",
-   "validos": 94,
-   "exactitud": 1.0,
-   "frames_sin_lineas": 0,
-   "errores": {}
-  },
-  {
-   "escenario": "t_b",
-   "grupo": "transicion",
-   "nivel": "moderado",
-   "validos": 74,
-   "exactitud": 1.0,
-   "frames_sin_lineas": 0,
-   "errores": {}
-  },
-  {
-   "escenario": "xn_ruido30",
-   "grupo": "normal",
-   "nivel": "extremo",
+   "escenario": "sin_lineas_aislados",
+   "nivel": "frontera",
+   "grupo": "sin_lineas",
    "validos": 52,
    "exactitud": 1.0,
+   "verdad": "normal",
    "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 0.982,
    "errores": {}
   },
   {
-   "escenario": "xn_contraste25",
-   "grupo": "normal",
-   "nivel": "extremo",
+   "escenario": "sin_lineas_rafaga_1s",
+   "nivel": "frontera",
+   "grupo": "sin_lineas",
    "validos": 52,
-   "exactitud": 0.0,
-   "frames_sin_lineas": 52,
+   "exactitud": 1.0,
+   "verdad": "normal",
+   "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 0.974,
+   "errores": {}
+  },
+  {
+   "escenario": "sin_lineas_3s",
+   "nivel": "frontera",
+   "grupo": "sin_lineas",
+   "validos": 52,
+   "exactitud": 0.8077,
+   "verdad": "normal",
+   "frames_sin_lineas": 10,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 1.0,
    "errores": {
-    "normal->otro": 52
+    "normal->otro": 10
    }
   },
   {
-   "escenario": "xn_defoco8_q15",
-   "grupo": "normal",
-   "nivel": "extremo",
+   "escenario": "luz_065_fuera",
+   "nivel": "frontera",
+   "grupo": "luz_065",
    "validos": 52,
    "exactitud": 1.0,
+   "verdad": "roca_fuera",
    "frames_sin_lineas": 0,
-   "errores": {}
-  },
-  {
-   "escenario": "xn_vibracion_fuerte",
-   "grupo": "normal",
-   "nivel": "extremo",
-   "validos": 52,
-   "exactitud": 1.0,
-   "frames_sin_lineas": 0,
-   "errores": {}
-  },
-  {
-   "escenario": "xn_flicker_fuerte",
-   "grupo": "normal",
-   "nivel": "extremo",
-   "validos": 52,
-   "exactitud": 1.0,
-   "frames_sin_lineas": 0,
-   "errores": {}
-  },
-  {
-   "escenario": "xn_glare_grande",
-   "grupo": "normal",
-   "nivel": "extremo",
-   "validos": 52,
-   "exactitud": 1.0,
-   "frames_sin_lineas": 0,
-   "errores": {}
-  },
-  {
-   "escenario": "xn_escala_125",
-   "grupo": "normal",
-   "nivel": "extremo",
-   "validos": 52,
-   "exactitud": 1.0,
-   "frames_sin_lineas": 0,
-   "errores": {}
-  },
-  {
-   "escenario": "xn_vel_fluct_80",
-   "grupo": "normal",
-   "nivel": "extremo",
-   "validos": 52,
-   "exactitud": 1.0,
-   "frames_sin_lineas": 0,
-   "errores": {}
-  },
-  {
-   "escenario": "xn_lento40_ruido",
-   "grupo": "normal",
-   "nivel": "extremo",
-   "validos": 52,
-   "exactitud": 1.0,
-   "frames_sin_lineas": 0,
-   "errores": {}
-  },
-  {
-   "escenario": "xn_linea_tapada",
-   "grupo": "normal",
-   "nivel": "extremo",
-   "validos": 52,
-   "exactitud": 1.0,
-   "frames_sin_lineas": 0,
-   "errores": {}
-  },
-  {
-   "escenario": "xn_todo_extremo",
-   "grupo": "normal",
-   "nivel": "extremo",
-   "validos": 52,
-   "exactitud": 1.0,
-   "frames_sin_lineas": 1,
-   "errores": {}
-  },
-  {
-   "escenario": "xd_ruido30",
-   "grupo": "detenida",
-   "nivel": "extremo",
-   "validos": 52,
-   "exactitud": 1.0,
-   "frames_sin_lineas": 0,
-   "errores": {}
-  },
-  {
-   "escenario": "xd_vibracion_fuerte",
-   "grupo": "detenida",
-   "nivel": "extremo",
-   "validos": 52,
-   "exactitud": 0.7885,
-   "frames_sin_lineas": 0,
-   "errores": {
-    "detenida->normal": 11
-   }
-  },
-  {
-   "escenario": "xd_glare_grande",
-   "grupo": "detenida",
-   "nivel": "extremo",
-   "validos": 52,
-   "exactitud": 1.0,
-   "frames_sin_lineas": 0,
-   "errores": {}
-  },
-  {
-   "escenario": "xd_flicker_fuerte",
-   "grupo": "detenida",
-   "nivel": "extremo",
-   "validos": 52,
-   "exactitud": 1.0,
-   "frames_sin_lineas": 0,
-   "errores": {}
-  },
-  {
-   "escenario": "xd_escala_125",
-   "grupo": "detenida",
-   "nivel": "extremo",
-   "validos": 52,
-   "exactitud": 1.0,
-   "frames_sin_lineas": 0,
-   "errores": {}
-  },
-  {
-   "escenario": "xd_linea_tapada",
-   "grupo": "detenida",
-   "nivel": "extremo",
-   "validos": 52,
-   "exactitud": 1.0,
-   "frames_sin_lineas": 0,
-   "errores": {}
-  },
-  {
-   "escenario": "xd_todo_extremo",
-   "grupo": "detenida",
-   "nivel": "extremo",
-   "validos": 52,
-   "exactitud": 0.8654,
-   "frames_sin_lineas": 4,
-   "errores": {
-    "detenida->otro": 7
-   }
-  },
-  {
-   "escenario": "xa_ruido30_lat",
-   "grupo": "desalineada",
-   "nivel": "extremo",
-   "validos": 52,
-   "exactitud": 1.0,
-   "frames_sin_lineas": 0,
-   "errores": {}
-  },
-  {
-   "escenario": "xa_ruido30_ang",
-   "grupo": "desalineada",
-   "nivel": "extremo",
-   "validos": 52,
-   "exactitud": 1.0,
-   "frames_sin_lineas": 0,
-   "errores": {}
-  },
-  {
-   "escenario": "xa_linea_tapada",
-   "grupo": "desalineada",
-   "nivel": "extremo",
-   "validos": 52,
-   "exactitud": 0.0,
-   "frames_sin_lineas": 52,
-   "errores": {
-    "desalineada->otro": 52
-   }
-  },
-  {
-   "escenario": "xa_todo_extremo",
-   "grupo": "desalineada",
-   "nivel": "extremo",
-   "validos": 52,
-   "exactitud": 0.8654,
-   "frames_sin_lineas": 5,
-   "errores": {
-    "desalineada->otro": 7
-   }
-  },
-  {
-   "escenario": "xf_lat_2.8",
-   "grupo": "frontera",
-   "nivel": "extremo",
-   "validos": 52,
-   "exactitud": 0.7692,
-   "frames_sin_lineas": 0,
-   "errores": {
-    "normal->desalineada": 12
-   }
-  },
-  {
-   "escenario": "xf_lat_3.2",
-   "grupo": "frontera",
-   "nivel": "extremo",
-   "validos": 52,
-   "exactitud": 0.4808,
-   "frames_sin_lineas": 0,
-   "errores": {
-    "desalineada->normal": 27
-   }
-  },
-  {
-   "escenario": "xf_ang_0.93",
-   "grupo": "frontera",
-   "nivel": "extremo",
-   "validos": 52,
-   "exactitud": 0.7885,
-   "frames_sin_lineas": 0,
-   "errores": {
-    "normal->desalineada": 11
-   }
-  },
-  {
-   "escenario": "xf_ang_1.07",
-   "grupo": "frontera",
-   "nivel": "extremo",
-   "validos": 52,
-   "exactitud": 0.6154,
-   "frames_sin_lineas": 0,
-   "errores": {
-    "desalineada->normal": 20
-   }
-  },
-  {
-   "escenario": "xt_a",
-   "grupo": "transicion",
-   "nivel": "extremo",
-   "validos": 94,
-   "exactitud": 1.0,
-   "frames_sin_lineas": 0,
-   "errores": {}
-  },
-  {
-   "escenario": "xt_b",
-   "grupo": "transicion",
-   "nivel": "extremo",
-   "validos": 74,
-   "exactitud": 1.0,
-   "frames_sin_lineas": 0,
+   "frames_luz_baja": 0,
+   "roca_fuera_falsos": 0,
+   "luz_rel_mediana": 0.636,
    "errores": {}
   }
  ]

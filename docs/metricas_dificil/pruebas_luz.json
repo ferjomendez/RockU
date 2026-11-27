@@ -1,0 +1,420 @@
+{
+ "fuente": "simulacion (simulador.py)",
+ "metodo": "fondo lateral",
+ "kernel_apertura_mm": 8.0,
+ "calibracion": {
+  "version": 2,
+  "geometria": {
+   "ancho_correa_mm": 80.0,
+   "ancho_linea_mm": 6.0,
+   "borde_a_centro_linea_mm": 9.0,
+   "ancho_marca_mm": 6.0,
+   "pasos_marcas_mm": [
+    38.0,
+    62.0,
+    47.0,
+    69.0,
+    41.0,
+    68.0
+   ],
+   "largo_lazo_mm": 1300.0,
+   "mm_por_vuelta": 46.5,
+   "ancho_lateral_mm": 5.5
+  },
+  "mm_por_px": 0.2925172039732543,
+  "umbral_vel_mm_s": 15.0,
+  "persistencia_detenida_s": 2.0,
+  "vel_nominal_mm_s": 99.67364848733163,
+  "fps": 9.999999999999991,
+  "brillo_correa": 223.5,
+  "umbral_oscuro": 0.55,
+  "borde_margen_mm": 6.0,
+  "carga_max_mm": 10.0,
+  "kernel_apertura_mm": 8.0,
+  "brillo_fondo": 228.0,
+  "borde_histeresis_mm": 1.5,
+  "luz_min_rel": 0.6,
+  "razon_correa_fondo": 0.9802631578947368
+ },
+ "escenarios": {
+  "densa30_normal": {
+   "grupo": "carga_densa",
+   "validos": 52,
+   "verdad": "normal",
+   "cobertura": 0.3006386066763425,
+   "frames_con_aviso": 0,
+   "acierto_estado": 1.0,
+   "luz_rel_mediana": 1.0,
+   "luz_fuente": {
+    "fondo_ambos": 52
+   }
+  },
+  "densa30_fuera": {
+   "grupo": "carga_densa",
+   "validos": 52,
+   "verdad": "roca_fuera",
+   "cobertura": 0.3006386066763425,
+   "frames_con_aviso": 0,
+   "acierto_estado": 1.0,
+   "luz_rel_mediana": 1.0,
+   "luz_fuente": {
+    "fondo_ambos": 52
+   }
+  },
+  "densa30_borde": {
+   "grupo": "carga_densa",
+   "validos": 52,
+   "verdad": "roca_en_borde",
+   "cobertura": 0.3006386066763425,
+   "frames_con_aviso": 0,
+   "acierto_estado": 1.0,
+   "luz_rel_mediana": 1.0,
+   "luz_fuente": {
+    "fondo_ambos": 52
+   }
+  },
+  "densa50_normal": {
+   "grupo": "carga_densa",
+   "validos": 52,
+   "verdad": "normal",
+   "cobertura": 0.5008563134978229,
+   "frames_con_aviso": 0,
+   "acierto_estado": 1.0,
+   "luz_rel_mediana": 0.9824561403508771,
+   "luz_fuente": {
+    "fondo_ambos": 52
+   }
+  },
+  "densa50_fuera": {
+   "grupo": "carga_densa",
+   "validos": 52,
+   "verdad": "roca_fuera",
+   "cobertura": 0.5008563134978229,
+   "frames_con_aviso": 0,
+   "acierto_estado": 1.0,
+   "luz_rel_mediana": 0.9824561403508771,
+   "luz_fuente": {
+    "fondo_ambos": 52
+   }
+  },
+  "densa50_borde": {
+   "grupo": "carga_densa",
+   "validos": 52,
+   "verdad": "roca_en_borde",
+   "cobertura": 0.5008563134978229,
+   "frames_con_aviso": 0,
+   "acierto_estado": 1.0,
+   "luz_rel_mediana": 0.9824561403508771,
+   "luz_fuente": {
+    "fondo_ambos": 52
+   }
+  },
+  "densa70_normal": {
+   "grupo": "carga_densa",
+   "validos": 52,
+   "verdad": "normal",
+   "cobertura": 0.7003047895500726,
+   "frames_con_aviso": 0,
+   "acierto_estado": 1.0,
+   "luz_rel_mediana": 0.9736842105263158,
+   "luz_fuente": {
+    "fondo_ambos": 52
+   }
+  },
+  "densa70_fuera": {
+   "grupo": "carga_densa",
+   "validos": 52,
+   "verdad": "roca_fuera",
+   "cobertura": 0.7003047895500726,
+   "frames_con_aviso": 0,
+   "acierto_estado": 1.0,
+   "luz_rel_mediana": 0.9736842105263158,
+   "luz_fuente": {
+    "fondo_ambos": 52
+   }
+  },
+  "densa70_borde": {
+   "grupo": "carga_densa",
+   "validos": 52,
+   "verdad": "roca_en_borde",
+   "cobertura": 0.7003047895500726,
+   "frames_con_aviso": 0,
+   "acierto_estado": 1.0,
+   "luz_rel_mediana": 0.9736842105263158,
+   "luz_fuente": {
+    "fondo_ambos": 52
+   }
+  },
+  "densa90_normal": {
+   "grupo": "carga_densa_estres",
+   "validos": 52,
+   "verdad": "normal",
+   "cobertura": 0.900166908563135,
+   "frames_con_aviso": 0,
+   "acierto_estado": 0.5961538461538461,
+   "luz_rel_mediana": 1.0,
+   "luz_fuente": {
+    "null": 1,
+    "fondo_ambos": 51
+   }
+  },
+  "densa90_fuera": {
+   "grupo": "carga_densa_estres",
+   "validos": 52,
+   "verdad": "roca_fuera",
+   "cobertura": 0.900166908563135,
+   "frames_con_aviso": 0,
+   "acierto_estado": 0.9423076923076923,
+   "luz_rel_mediana": 1.0,
+   "luz_fuente": {
+    "null": 1,
+    "fondo_ambos": 51
+   }
+  },
+  "densa97_normal": {
+   "grupo": "carga_densa_estres",
+   "validos": 52,
+   "verdad": "normal",
+   "cobertura": 0.9704063860667634,
+   "frames_con_aviso": 0,
+   "acierto_estado": 1.0,
+   "luz_rel_mediana": 0.9780701754385964,
+   "luz_fuente": {
+    "fondo_ambos": 52
+   }
+  },
+  "densa97_fuera": {
+   "grupo": "carga_densa_estres",
+   "validos": 52,
+   "verdad": "roca_fuera",
+   "cobertura": 0.9704063860667634,
+   "frames_con_aviso": 0,
+   "acierto_estado": 1.0,
+   "luz_rel_mediana": 0.9780701754385964,
+   "luz_fuente": {
+    "fondo_ambos": 52
+   }
+  },
+  "brillo_bajo__normal": {
+   "grupo": "luz_baja_real",
+   "validos": 52,
+   "verdad": "normal",
+   "cobertura": null,
+   "frames_con_aviso": 52,
+   "acierto_estado": 1.0,
+   "luz_rel_mediana": 0.5394736842105263,
+   "luz_fuente": {
+    "fondo_ambos": 52
+   },
+   "frames": 52,
+   "con_aviso_correcto": 1.0,
+   "exigiendo_roca": 1.0,
+   "frames_alarma": 0,
+   "con_aviso_correcto_solo_alarmas": null,
+   "exigiendo_roca_solo_alarmas": null
+  },
+  "brillo_bajo__descentrada": {
+   "grupo": "luz_baja_real",
+   "validos": 62,
+   "verdad": "carga_descentrada",
+   "cobertura": null,
+   "frames_con_aviso": 62,
+   "acierto_estado": 0.0,
+   "luz_rel_mediana": 0.5350877192982456,
+   "luz_fuente": {
+    "fondo_ambos": 62
+   },
+   "frames": 62,
+   "con_aviso_correcto": 1.0,
+   "exigiendo_roca": 0.0,
+   "frames_alarma": 62,
+   "con_aviso_correcto_solo_alarmas": 1.0,
+   "exigiendo_roca_solo_alarmas": 0.0
+  },
+  "brillo_bajo__borde": {
+   "grupo": "luz_baja_real",
+   "validos": 52,
+   "verdad": "roca_en_borde",
+   "cobertura": null,
+   "frames_con_aviso": 52,
+   "acierto_estado": 0.0,
+   "luz_rel_mediana": 0.5482456140350878,
+   "luz_fuente": {
+    "fondo_ambos": 52
+   },
+   "frames": 52,
+   "con_aviso_correcto": 1.0,
+   "exigiendo_roca": 0.0,
+   "frames_alarma": 52,
+   "con_aviso_correcto_solo_alarmas": 1.0,
+   "exigiendo_roca_solo_alarmas": 0.0
+  },
+  "brillo_bajo__fuera": {
+   "grupo": "luz_baja_real",
+   "validos": 52,
+   "verdad": "roca_fuera",
+   "cobertura": null,
+   "frames_con_aviso": 52,
+   "acierto_estado": 0.0,
+   "luz_rel_mediana": 0.5394736842105263,
+   "luz_fuente": {
+    "fondo_ambos": 52
+   },
+   "frames": 52,
+   "con_aviso_correcto": 1.0,
+   "exigiendo_roca": 0.0,
+   "frames_alarma": 52,
+   "con_aviso_correcto_solo_alarmas": 1.0,
+   "exigiendo_roca_solo_alarmas": 0.0
+  },
+  "brillo_bajo__detenida": {
+   "grupo": "luz_baja_real",
+   "validos": 32,
+   "verdad": "detenida",
+   "cobertura": null,
+   "frames_con_aviso": 32,
+   "acierto_estado": 1.0,
+   "luz_rel_mediana": 0.5350877192982456,
+   "luz_fuente": {
+    "fondo_ambos": 32
+   },
+   "frames": 32,
+   "con_aviso_correcto": 1.0,
+   "exigiendo_roca": 1.0,
+   "frames_alarma": 0,
+   "con_aviso_correcto_solo_alarmas": null,
+   "exigiendo_roca_solo_alarmas": null
+  },
+  "brillo_muy_bajo__normal": {
+   "grupo": "luz_baja_real",
+   "validos": 52,
+   "verdad": "normal",
+   "cobertura": null,
+   "frames_con_aviso": 52,
+   "acierto_estado": 1.0,
+   "luz_rel_mediana": 0.3991228070175439,
+   "luz_fuente": {
+    "fondo_ambos": 52
+   },
+   "frames": 52,
+   "con_aviso_correcto": 1.0,
+   "exigiendo_roca": 1.0,
+   "frames_alarma": 0,
+   "con_aviso_correcto_solo_alarmas": null,
+   "exigiendo_roca_solo_alarmas": null
+  },
+  "brillo_muy_bajo__descentrada": {
+   "grupo": "luz_baja_real",
+   "validos": 62,
+   "verdad": "carga_descentrada",
+   "cobertura": null,
+   "frames_con_aviso": 62,
+   "acierto_estado": 0.0,
+   "luz_rel_mediana": 0.39035087719298245,
+   "luz_fuente": {
+    "fondo_ambos": 62
+   },
+   "frames": 62,
+   "con_aviso_correcto": 1.0,
+   "exigiendo_roca": 0.0,
+   "frames_alarma": 62,
+   "con_aviso_correcto_solo_alarmas": 1.0,
+   "exigiendo_roca_solo_alarmas": 0.0
+  },
+  "brillo_muy_bajo__borde": {
+   "grupo": "luz_baja_real",
+   "validos": 52,
+   "verdad": "roca_en_borde",
+   "cobertura": null,
+   "frames_con_aviso": 52,
+   "acierto_estado": 0.0,
+   "luz_rel_mediana": 0.38596491228070173,
+   "luz_fuente": {
+    "fondo_ambos": 52
+   },
+   "frames": 52,
+   "con_aviso_correcto": 1.0,
+   "exigiendo_roca": 0.0,
+   "frames_alarma": 52,
+   "con_aviso_correcto_solo_alarmas": 1.0,
+   "exigiendo_roca_solo_alarmas": 0.0
+  },
+  "brillo_muy_bajo__fuera": {
+   "grupo": "luz_baja_real",
+   "validos": 52,
+   "verdad": "roca_fuera",
+   "cobertura": null,
+   "frames_con_aviso": 52,
+   "acierto_estado": 0.0,
+   "luz_rel_mediana": 0.3991228070175439,
+   "luz_fuente": {
+    "fondo_ambos": 52
+   },
+   "frames": 52,
+   "con_aviso_correcto": 1.0,
+   "exigiendo_roca": 0.0,
+   "frames_alarma": 52,
+   "con_aviso_correcto_solo_alarmas": 1.0,
+   "exigiendo_roca_solo_alarmas": 0.0
+  },
+  "brillo_muy_bajo__detenida": {
+   "grupo": "luz_baja_real",
+   "validos": 32,
+   "verdad": "detenida",
+   "cobertura": null,
+   "frames_con_aviso": 32,
+   "acierto_estado": 1.0,
+   "luz_rel_mediana": 0.39035087719298245,
+   "luz_fuente": {
+    "fondo_ambos": 32
+   },
+   "frames": 32,
+   "con_aviso_correcto": 1.0,
+   "exigiendo_roca": 1.0,
+   "frames_alarma": 0,
+   "con_aviso_correcto_solo_alarmas": null,
+   "exigiendo_roca_solo_alarmas": null
+  },
+  "luz_065_fuera": {
+   "grupo": "luz_065",
+   "validos": 52,
+   "verdad": "roca_fuera",
+   "cobertura": null,
+   "frames_con_aviso": 0,
+   "acierto_estado": 1.0,
+   "luz_rel_mediana": 0.6359649122807017,
+   "luz_fuente": {
+    "fondo_ambos": 52
+   }
+  }
+ },
+ "resumen": {
+  "brillo_bajo": {
+   "frames": 250,
+   "con_aviso_correcto": 1.0,
+   "exigiendo_roca": 0.336,
+   "frames_alarma": 166,
+   "con_aviso_correcto_solo_alarmas": 1.0,
+   "exigiendo_roca_solo_alarmas": 0.0
+  },
+  "brillo_muy_bajo": {
+   "frames": 250,
+   "con_aviso_correcto": 1.0,
+   "exigiendo_roca": 0.336,
+   "frames_alarma": 166,
+   "con_aviso_correcto_solo_alarmas": 1.0,
+   "exigiendo_roca_solo_alarmas": 0.0
+  },
+  "ambos": {
+   "frames": 500,
+   "con_aviso_correcto": 1.0,
+   "exigiendo_roca": 0.336,
+   "frames_alarma": 332,
+   "con_aviso_correcto_solo_alarmas": 1.0,
+   "exigiendo_roca_solo_alarmas": 0.0
+  },
+  "carga_densa_avisos_falsos": 0,
+  "carga_densa_frames": 468,
+  "carga_densa_acierto_estado": 1.0
+ }
+}
